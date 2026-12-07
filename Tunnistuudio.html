@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnistuudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rahulik, professionaalne töölaud koolitajale
+   IDEA: läbimõeldud tunnikava mapp: sammud, kaardid, koonddokument
+   PICTURE: töötav planeerija ise, sammude riba ja koondpaneel
+   COLOUR and TYPE: hele beež, tumeroheline, valged kaardid; Source Sans 3
+   LAYOUT: sisu vasakul, õppedisaini paneel paremal, mobiilis all */
+:root{color-scheme:light;--bg:#f3ede2;--card:#fff;--ink:#22281f;--mut:#51574b;--g:#1d4a37;--g2:#2c6a4f;--gs:#e4eee8;--line:#e2d9c8;--in:#857a66;--warn:#7a3e06;--warnbg:#fcecd7;--focus:#b35400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+a{color:var(--g)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--g);background:var(--g);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--g2)}
+.btn.ghost{background:#fff;color:var(--g)}.btn.ghost:hover{background:var(--gs)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.btn.link{background:none;border:0;color:var(--g);text-decoration:underline;padding:6px 4px;min-height:44px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#sisu">Liigu sisu juurde</a>
+<style>
+.skip{position:absolute;left:12px;top:-60px;background:var(--g);color:#fff;padding:10px 16px;border-radius:8px;z-index:20}
+.skip:focus{top:12px}
+.top{background:var(--g);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+.logo{display:flex;flex-direction:column;margin-right:auto}
+.logo b{font-size:24px;letter-spacing:.2px}
+.logo span{font-size:13px;letter-spacing:1.5px;opacity:.9}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{background:transparent;color:#fff;border:1.5px solid transparent;border-radius:10px;min-height:44px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.nav button[aria-current="page"]{border-color:#fff;background:rgba(255,255,255,.12)}
+.nav .count{display:inline-block;min-width:24px;margin-left:4px;padding:0 7px;border-radius:12px;background:#fff;color:var(--g);font-size:14px}
+.priv{font-size:14px;border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:4px 12px}
+.top :focus-visible{outline-color:#ffd08a}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><b>Tunnistuudio</b><span>MÕTTEST HEA TUNNINI</span></div>
+    <nav class="nav" aria-label="Põhimenüü">
+      <button type="button" data-act="view-plan" id="nav-plan" aria-current="page">Planeerija</button>
+      <button type="button" data-act="view-list" id="nav-list">Minu tunnid <span class="count" id="plan-count">0</span></button>
+    </nav>
+    <span class="priv">Privaatne tööruum</span>
+  </div>
+</header>
+
+<style>
+.hero{padding:clamp(26px,4vw,48px) 0 18px}
+.hero .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.hero h1{font-size:clamp(32px,4.4vw,48px);color:var(--g)}
+.hero p{margin:0;font-size:18px;color:var(--mut);max-width:60ch}
+.steps{list-style:none;margin:18px 0 6px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.steps button{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.steps .n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gs);color:var(--g);font-weight:700}
+.steps button[aria-current="step"]{border-color:var(--g);background:var(--g);color:#fff}
+.steps button[aria-current="step"] .n{background:#fff}
+.savestate{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.savestate.err{color:var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px}
+@media(max-width:760px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}.steps .t{display:none}.steps button{justify-content:center;padding:8px}}
+</style>
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div>
+      <h1>Anna oma tunnile kuju.</h1>
+      <p>Vajadusest läbimõeldud tunnini. Sina teed pedagoogilised valikud.</p>
+    </div>
+    <button type="button" class="btn" data-act="new-plan">Uus tunniplaan</button>
+  </div>
+  <div class="wrap">
+    <nav aria-label="Planeerimise sammud"><ol class="steps" id="steps"></ol></nav>
+    <p class="savestate" id="savestate" role="status">Muudatused salvestatud selles brauseris</p>
+  </div>
+</section>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;padding-bottom:48px}
+.layout.full{grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-bottom:20px}
+.card>h2{font-size:clamp(24px,3vw,32px);color:var(--g)}
+.lead{color:var(--mut);margin:0 0 18px}
+.fld{margin:0 0 18px}
+.fld label,legend{display:block;font-weight:600;margin-bottom:4px}
+.req{color:#a3330f}.opt{font-weight:400;color:var(--mut)}
+.hint{margin:0 0 6px;font-size:15px;color:var(--mut)}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--in);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;line-height:1.5}
+fieldset{border:0;margin:0 0 18px;padding:0;min-inline-size:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--g);background:#fff;color:var(--g);font:inherit;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--g);color:#fff}
+.chip .cat{font-weight:400;font-size:14px;opacity:.85}
+.dur{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dur input{width:110px}
+.chk{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 2px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--g)}
+.opts{display:flex;flex-wrap:wrap;gap:0 22px}
+.note{font-size:15px;color:var(--mut);margin:4px 0 0}
+.sub{border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,22px);margin:0 0 18px;background:#fdfbf7}
+.subhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.subhead h3{margin:0;font-size:20px;color:var(--g)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.navrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:8px}
+.box{background:var(--gs);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.box p{margin:0 0 8px}.box ul{margin:0 0 8px;padding-left:20px}
+.box.warn{background:var(--warnbg);color:var(--warn)}
+.basis{border-left:4px solid var(--g);background:#fff;border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 16px}
+.basis h3{font-size:18px;color:var(--g)}.basis p{margin:0 0 6px}
+.rub{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 4px;margin:0 0 18px}
+.rub>legend{float:left;width:100%;font-size:17px;color:var(--g);margin-bottom:4px}
+.hkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:end}.hkrow .btn{margin-bottom:18px}
+@media(max-width:600px){.hkrow{grid-template-columns:minmax(0,1fr)}.hkrow .btn{justify-self:start;margin-top:-10px}}
+.rrow{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.rrow .subhead{margin-bottom:6px}.rrow h4{margin:0;font-size:16px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.rtot{margin:8px 0 14px;padding:8px 12px;border-radius:8px;background:var(--gs);font-weight:600}
+.rtot.warn{background:var(--warnbg);color:var(--warn)}
+@media(max-width:700px){.lv{grid-template-columns:minmax(0,1fr)}}
+.rules summary{cursor:pointer;font-weight:700;color:var(--g);min-height:32px}.rules ul{margin:4px 0 10px}
+.range{margin:-8px 0 14px;font-size:15px;color:var(--mut)}
+.ai{background:#fff;border:1px dashed var(--in);border-radius:12px;padding:14px 16px 0}
+.ai legend{float:left;width:100%;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--gs)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-weight:600}.stack td:empty{display:none}}
+</style>
+<div class="wrap">
+  <div class="layout" id="layout">
+    <main id="sisu" tabindex="-1"></main>
+    <aside id="aside" aria-label="Sinu õppedisain"></aside>
+  </div>
+</div>
+
+<style>
+.aside-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.aside-card h2{font-size:20px;color:var(--g)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 14px}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #efe8db}
+.cl .ic{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--in);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.cl li.ok .ic{background:var(--g);border-color:var(--g);color:#fff}
+.tip{background:var(--gs);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+.tline{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:4px 0;border-top:1px solid #efe8db}
+.tline span:last-child{white-space:nowrap;color:var(--mut)}
+.tstat{margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:var(--gs);font-weight:600;font-size:15px}
+.tstat.warn{background:var(--warnbg);color:var(--warn)}
+.big{font-size:28px;font-weight:700;color:var(--g)}
+</style>
+
+<style>
+.doc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,44px)}
+.doc h2.dt{font-size:clamp(26px,3.4vw,36px);color:var(--g)}
+.doc h3{font-size:21px;color:var(--g);margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.doc h4{font-size:17px;margin-top:16px}
+.doc p{margin:0 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);margin:0 0 6px}
+.pill{display:inline-block;padding:2px 12px;border-radius:14px;font-size:14px;font-weight:700;background:var(--warnbg);color:var(--warn)}
+.pill.ok{background:var(--gs);color:var(--g)}
+.tl{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:8px 0 10px}
+.tl span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;border-right:2px solid #fff;overflow:hidden;white-space:nowrap}
+.tl span:last-child{border-right:0}
+.tl-list{list-style:none;padding:0;margin:0 0 6px;font-size:15px}
+.docfoot{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.print-only{display:none}
+.plan{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.plan h3{font-size:20px;color:var(--g);margin:0 0 4px}
+.plan p{margin:0;color:var(--mut);font-size:15px}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .top,.hero,.skip,aside,.actions,.no-print,.foot,.navrow,#msg{display:none!important}
+  .layout{display:block}.wrap{padding:0;max-width:none}
+  .doc{border:0;padding:0}.card{border:0;padding:0}
+  .print-only{display:block}
+  .tl span{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc h3{break-after:avoid}
+}
+</style>
+
+<style>
+.foot{background:var(--g);color:#fff;padding:28px 0;font-size:15px}
+.foot p{margin:0 0 6px;max-width:80ch}.foot b{font-size:17px}
+dialog{border:0;border-radius:16px;padding:24px;max-width:min(480px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(20,30,25,.45)}
+dialog h2{font-size:22px;color:var(--g)}
+dialog .row{justify-content:flex-end;margin:18px 0 0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;max-width:92vw;z-index:30}
+#msg:empty{display:none}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Tunnistuudio · Ruumi headele tundidele.</b></p>
+    <p>Autor: AMConsulto. Tööriist toetab täiskasvanute koolitaja tunni kavandamist. Andmed jäävad sinu brauserisse ega liigu serverisse.</p>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t" aria-describedby="dlg-d">
+  <form method="dialog">
+    <h2 id="dlg-t"></h2>
+    <p id="dlg-d"></p>
+    <div class="row"><button class="btn ghost" value="no">Loobu</button><button class="btn" value="yes" id="dlg-ok"></button></div>
+  </form>
+</dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+<input type="file" id="restore-file" accept=".json" class="sr-only" tabindex="-1" aria-label="Vali varukoopia fail">
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const KEY='tunnistuudio.v1';
+const STAGES=[
+ {k:'s1',n:'Häälestus ja varasema kogemuse avamine',p:.10},
+ {k:'s2',n:'Uue sisu avamine näite kaudu',p:.18},
+ {k:'s3',n:'Juhendatud harjutamine',p:.22},
+ {k:'s4',n:'Iseseisev rakendamine',p:.31},
+ {k:'s5',n:'Tulemuste jagamine ja tagasiside',p:.10},
+ {k:'s6',n:'Kokkuvõte ja õpitu hindamine',p:.09}];
+const SUP=['Häälestus','Sisu avamine','Juhendatud harjutamine','Iseseisev rakendamine','Tagasiside','Kokkuvõte'];
+const SUPMAP={s1:SUP[0],s2:SUP[1],s3:SUP[2],s4:SUP[3],s5:SUP[4],s6:SUP[5]};
+const PROCS=['Mäletamine','Mõistmine','Rakendamine','Analüüsimine','Hindamine','Loomine'];
+const KNOW=['Faktiteadmine','Mõisteline teadmine','Protseduuriline teadmine','Metakognitiivne teadmine'];
+const METHODS=['Praktiline töö','Juhtumianalüüs','Projekt','Esitlus','Portfoolio','Simulatsioon või rollimäng','Kirjalik analüüs','Suuline vestlus','Vaatlus','Test'];
+const MFIT={'Mäletamine':['Test','Suuline vestlus'],'Mõistmine':['Kirjalik analüüs','Suuline vestlus','Esitlus','Test'],'Rakendamine':['Praktiline töö','Simulatsioon või rollimäng','Vaatlus','Projekt'],'Analüüsimine':['Juhtumianalüüs','Kirjalik analüüs','Projekt','Esitlus'],'Hindamine':['Juhtumianalüüs','Kirjalik analüüs','Esitlus','Portfoolio','Praktiline töö'],'Loomine':['Projekt','Praktiline töö','Portfoolio','Esitlus']};
+const HIGH=['Rakendamine','Analüüsimine','Hindamine','Loomine'];
+const CATS=['Kaasatus','Teabe esitamine','Tegutsemine ja eneseväljendus'];
+const FORMATS=['Kontaktõpe','Veebiõpe','Põimõpe'];
+const PRESETS=[
+ {key:'tempo',title:'Erinev õpitempo',cat:'Kaasatus',cond:'Kõigile ühes tempos ülesanne piirab harjutamiseks vajalikku aega.',reduce:'Jaga ülesanne vahe-eesmärkideks. Paku põhiülesannet ja kiirematele laiendusülesannet.',choice:'Õppija valib harjutuste järjekorra ja küsib vajaduse korral lisatuge.',stages:['Juhendatud harjutamine','Iseseisev rakendamine']},
+ {key:'too',title:'Seos tööeluga',cat:'Teabe esitamine',cond:'Abstraktne näide ei aita õppijal näha seost oma töö või varasema kogemusega.',reduce:'Ava mõiste tööelulise juhtumi kaudu ja seo see õppijate kogemustega.',choice:'Õppija valib analüüsiks oma tööga seotud või etteantud juhtumi.',stages:['Sisu avamine','Iseseisev rakendamine']},
+ {key:'digi',title:'Digioskuste tugi',cat:'Tegutsemine ja eneseväljendus',cond:'Tegevus eeldab digivahendit, mida kõik õppijad ei ole varem kasutanud.',reduce:'Näita vahendi põhitoiminguid enne ülesannet. Lisa lühijuhend ja paku paarilise tuge.',choice:'Õppija valib, kas esitab tulemuse digivahendis või paberil samade kriteeriumide alusel.',stages:['Juhendatud harjutamine','Iseseisev rakendamine']},
+ {key:'sammud',title:'Selged sammud',cat:'Tegutsemine ja eneseväljendus',cond:'Mitmeosalise ülesande juhisest ei selgu tegevuste järjekord või oodatav tulemus.',reduce:'Esita nummerdatud sammud, näidis ja kontrollpunktid. Vähenda tuge oskuste kujunedes.',choice:'Õppija kasutab kontrollnimekirja ning otsustab, millal abi küsida.',stages:['Juhendatud harjutamine','Iseseisev rakendamine']},
+ {key:'keel',title:'Keeleline ligipääs',cat:'Teabe esitamine',cond:'Erialaterminid ja pikk juhend raskendavad sisu mõistmist õppijal, kelle emakeel on teine.',reduce:'Selgita põhiterminid lihtsas keeles ja lisa lühike sõnastik. Esita juhis lühikeste lausetena.',choice:'Õppija kasutab sõnastikku või tõlkevahendit ning valib, kas küsib selgitust suuliselt või kirjalikult.',stages:['Sisu avamine','Juhendatud harjutamine']},
+ {key:'mat',title:'Ligipääsetavad materjalid',cat:'Teabe esitamine',cond:'Materjal on ainult ühes vormis, näiteks väikeses kirjas slaidil või subtiitriteta videona.',reduce:'Jaga materjal eelnevalt digitaalselt. Lisa videole subtiitrid ja pildile tekstikirjeldus.',choice:'Õppija valib, kas loeb, kuulab või vaatab materjali, ning kohandab kirja suurust.',stages:['Sisu avamine','Iseseisev rakendamine']},
+ {key:'aeg',title:'Aja ja osalemise võimalused',cat:'Kaasatus',cond:'Töö ja pereelu kõrvalt õppimine piirab aega ning osa õppijaid ei saa kogu tunnis osaleda.',reduce:'Jaga tunni kava ja materjalid ette. Lepi kokku, kuidas puudumise korral ülesanne järele teha.',choice:'Õppija valib tähtaja piires, millal ja millises järjekorras ülesanded teeb.',stages:['Häälestus','Kokkuvõte']},
+ {key:'julgus',title:'Osalemisjulgus ja kuuluvus',cat:'Kaasatus',cond:'Uus rühm ja hindamise surve vähendavad julgust küsida ja oma lahendust jagada.',reduce:'Lepi kokku turvalise tagasiside reeglid. Alusta paaristööst enne kogu rühmas jagamist.',choice:'Õppija valib, kas jagab tulemust suuliselt, kirjalikult või paarilise kaudu.',stages:['Häälestus','Tagasiside']}];
+const PSUG={
+ 'Mäletamine':{a:'Õppija meenutab põhimõisted lühitestis ja parandab vead kohese tagasiside abil.',e:'Lühitesti vastused ja parandused.'},
+ 'Mõistmine':{a:'Õppija selgitab mõistet oma sõnadega ja toob näite oma tööst.',e:'Oma sõnadega selgitus koos näitega.'},
+ 'Rakendamine':{a:'Õppija lahendab juhendi abil praktilise ülesande uues olukorras.',e:'Lahendatud ülesanne või valminud töö.'},
+ 'Analüüsimine':{a:'Õppija võrdleb juhtumeid ning leiab osade vahelised seosed ja põhjused.',e:'Võrdlustabel või analüüs koos järeldusega.'},
+ 'Hindamine':{a:'Õppija hindab lahendusi kriteeriumide alusel ja põhjendab oma otsust.',e:'Hinnang koos põhjendusega.'},
+ 'Loomine':{a:'Õppija kavandab ja koostab uue lahenduse etteantud nõuete alusel.',e:'Valminud lahendus ja selle lühikirjeldus.'}};
+const DIGI={
+ 'Mäletamine':'Küsitlus, mälukaardid või lühitest kiire tagasisidega.',
+ 'Mõistmine':'Mõistekaart või oma sõnadega selgitus ühisdokumendis.',
+ 'Rakendamine':'Simulatsioon, juhendatud harjutus või täidetav mall.',
+ 'Analüüsimine':'Võrdlustabel või kategoriseerimine digitahvlil.',
+ 'Hindamine':'Kommenteerimine, hindamismaatriks või vastastikune tagasiside ühisdokumendis.',
+ 'Loomine':'Ühisdokument, esitlus, lühivideo või postituse koostamine.'};
+const DIGISTAGE={
+ s1:'Küsitlus, sõnapilv või digitahvel õppijate kogemuste kogumiseks.',
+ s2:'Esitlus, lühivideo või interaktiivne näide. Paku sisu ka teises vormis, näiteks tekstina või joonisena.',
+ s5:'Ühisdokument või digitahvel tööde jagamiseks ja kommenteerimiseks.',
+ s6:'Väljumispilet või lühiküsitlus enesehindamiseks.'};
+const TIPS={
+ 1:'Kirjelda muutust, mida saab pärast koolitust näha. Sellest lähtuvad õpiväljundid ja hindamine.',
+ 2:'Mõtle, milline tingimus võib õppimist takistada. Kavanda tugi ja jäta õppijale valik.',
+ 3:'Kontrolli, et õppetegevus harjutab sama oskust, mida hindamistõend näitab.',
+ 4:'Jäta iseseisvaks rakendamiseks piisavalt aega. Kontrolli, et etappide kestus vastab tunni kestusele.',
+ 5:'Loe plaan läbi õppija vaatest. Kinnita see, kui valikud on tehtud.'};
+const STEPN=['Vajadus','Õppijad','Õpiväljundid','Tunni etapid','Koondvaade'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nowIso=()=>new Date().toISOString();
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=v=>{const d=new Date(v);return isNaN(d)?'':`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const isoDay=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const tx=v=>String(v??'').trim();
+const dot=s=>{s=tx(s);return s&&!/[.!?]$/.test(s)?s+'.':s};
+const undot=s=>tx(s).replace(/[.!?]+$/,'');
+const lcFirst=s=>s.length>1&&s[1]===s[1].toLowerCase()?s[0].toLowerCase()+s.slice(1):s;
+const joinNums=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ja '+a[a.length-1];
+
+const newOutcome=()=>({id:uid(),text:'',process:'',knowledge:[],why:'',activity:'',evidence:'',method:'',task:'',purpose:'',grading:'',extras:[],criteria:'',hk:[newHk(),newHk()],rubric:[],feedback:'',ownThinking:'',aiRole:''});
+const newHk=()=>({id:uid(),text:''});
+const splitSent=t=>tx(t).split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+const critList=o=>o.hk.map(h=>tx(h.text)).filter(Boolean);
+const critText=o=>{const l=critList(o);return l.length>1?l.map((t,k)=>`${k+1}. ${t}`).join('\n'):(l[0]||'')};
+const newRow=()=>({id:uid(),crit:'',pts:0,full:'',part:'',weak:''});
+const RMAX=100;
+const rsum=o=>o.rubric.reduce((a,r)=>a+Math.max(0,Number(r.pts)||0),0);
+const newBarrier=()=>({id:uid(),key:'own',title:'Enda kirjeldatud takistus',cat:'Kaasatus',cond:'',reduce:'',choice:'',stages:[]});
+const newStage=()=>({id:uid(),key:'custom',name:'',min:0,teacher:'',learner:'',method:'',materials:'',digital:'',check:'',adapt:'',digiChoice:'',outcomes:[]});
+function blank(){const t=nowIso();return {id:uid(),created:t,updated:t,status:'Mustand',
+ need:{topic:'',duration:90,format:'Kontaktõpe',problem:'',current:'',change:'',context:'',pause:false},
+ learners:{group:'',count:'',prior:'',conditions:'',digital:'',choices:'',agreements:''},
+ barriers:[],outcomes:[newOutcome()],stages:[],notes:''}}
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const arr=x=>Array.isArray(x)?x:[];
+function norm(raw){const p=obj(raw),b=blank();
+ const o={...b,...p};
+ o.need={...b.need,...obj(p.need)};o.learners={...b.learners,...obj(p.learners)};
+ o.barriers=arr(p.barriers).map(x=>({...newBarrier(),...obj(x),stages:arr(obj(x).stages)}));
+ o.outcomes=arr(p.outcomes).map(x=>({...newOutcome(),...obj(x),knowledge:arr(obj(x).knowledge),extras:arr(obj(x).extras),hk:Array.isArray(obj(x).hk)?obj(x).hk.map(h=>({...newHk(),...obj(h)})):splitSent(obj(x).criteria).map(t=>({...newHk(),text:t})),criteria:'',rubric:arr(obj(x).rubric).map(r=>({...newRow(),...obj(r)}))}));
+ o.stages=arr(p.stages).map(x=>({...newStage(),...obj(x),outcomes:arr(obj(x).outcomes)}));
+ if(typeof o.id!=='string'||!o.id)o.id=uid();
+ if(o.status!=='Kinnitatud')o.status='Mustand';
+ if(typeof o.notes!=='string')o.notes='';
+ return o}
+
+/* ---------- salvestus ---------- */
+let S={current:null,plans:[]},saveOK=true,saveT=null;
+function load(){
+ try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);S.plans=arr(d&&d.plans).map(norm);S.current=d&&d.current}}catch(e){saveOK=false}
+ if(!S.plans.length)S.plans=[blank()];
+ if(!S.plans.some(p=>p.id===S.current))S.current=S.plans[0].id}
+function persist(){clearTimeout(saveT);saveT=null;
+ try{localStorage.setItem(KEY,JSON.stringify({version:1,current:S.current,plans:S.plans}));saveOK=true}catch(e){saveOK=false}
+ showSave()}
+function showSave(){const el=$('#savestate');
+ el.textContent=saveOK?'Muudatused salvestatud selles brauseris':'Salvestamine ei õnnestunud. Tee plaanist varukoopia.';
+ el.classList.toggle('err',!saveOK)}
+const P=()=>S.plans.find(p=>p.id===S.current);
+function touch(){const p=P();p.updated=nowIso();if(p.status==='Kinnitatud')p.status='Mustand';clearTimeout(saveT);saveT=setTimeout(persist,300)}
+
+/* ---------- olek ---------- */
+let view='plan',step=1;
+const checkRes={},sugOpen=new Set(),digiOpen=new Set();
+let msgT=null;
+function say(t){const m=$('#msg');m.textContent='';clearTimeout(msgT);setTimeout(()=>{m.textContent=t},30);msgT=setTimeout(()=>{m.textContent=''},5000)}
+
+/* ---------- dialoog ---------- */
+function ask(title,text,action){const d=$('#dlg');
+ $('#dlg-t').textContent=title;$('#dlg-d').textContent=text;$('#dlg-ok').textContent=action;d.returnValue='';
+ return new Promise(res=>{d.addEventListener('close',()=>res(d.returnValue==='yes'),{once:true});
+  try{d.showModal()}catch(e){d.setAttribute('open','')}
+  $('#dlg-ok').closest('form').querySelector('button').focus()})}
+
+/* ---------- abifunktsioonid ---------- */
+function getP(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],P())}
+function setP(path,v){const ks=path.split('.'),last=ks.pop();const o=ks.reduce((o,k)=>o[k],P());o[last]=v}
+const plural=(n,one,many)=>n>1?many:one;
+const ptitle=p=>tx(p.need.topic)||'Nimetu tunniplaan';
+function fld(path,label,o={}){const id='f-'+path.replace(/\./g,'-');const v=getP(path);
+ const desc=o.hint?` aria-describedby="${id}-h"`:'';
+ const lab=`<label for="${id}">${esc(label)}${o.req?' <span class="req" aria-hidden="true">*</span>':''}${o.opt?' <span class="opt">(soovi korral)</span>':''}</label>`;
+ const hint=o.hint?`<p class="hint" id="${id}-h">${esc(o.hint)}</p>`:'';
+ const ph=o.ph?` placeholder="${esc(o.ph)}"`:'';
+ const ctl=o.area?`<textarea id="${id}" data-b="${path}" rows="${o.rows||3}"${ph}${desc}${o.req?' aria-required="true"':''}>${esc(v)}</textarea>`
+  :`<input id="${id}" type="${o.num?'number':'text'}" data-b="${path}"${o.num?' data-num inputmode="numeric" min="0"':''} value="${esc(v)}"${ph}${desc}${o.req?' aria-required="true"':''}>`;
+ return `<div class="fld">${lab}${hint}${ctl}</div>`}
+function checks(path,items,labels){const a=getP(path)||[];
+ return `<div class="opts">${items.map((it,i)=>`<label class="chk"><input type="checkbox" data-arr="${path}" value="${esc(it)}"${a.includes(it)?' checked':''}> ${esc(labels?labels[i]:it)}</label>`).join('')}</div>`}
+function radios(path,items){const v=getP(path),nm='r-'+path.replace(/\./g,'-');
+ return `<div class="opts">${items.map(it=>`<label class="chk"><input type="radio" name="${nm}" data-b="${path}" value="${esc(it)}"${v===it?' checked':''}> ${esc(it)}</label>`).join('')}</div>`}
+const basis=(t,p,links)=>`<aside class="basis" aria-label="${esc(t)}"><h3>${esc(t)}</h3>${p.map(x=>`<p>${esc(x)}</p>`).join('')}${(links||[]).map(([h,l])=>`<p><a href="${h}" target="_blank" rel="noopener">${esc(l)}</a></p>`).join('')}</aside>`;
+
+/* ---------- sammud ---------- */
+function step1(){const p=P(),d=Number(p.need.duration);
+ return `<section class="card" aria-labelledby="h-s1"><h2 id="h-s1">Millist muutust soovid toetada?</h2>
+ <p class="lead">Alusta vajadusest. Tärniga väljad on kohustuslikud.</p>
+ ${fld('need.topic','Tunni või koolituse teema',{req:1})}
+ <fieldset><legend>Tunni kestus <span class="req" aria-hidden="true">*</span></legend>
+  <div class="dur" id="dur">${[45,90,135,180].map(m=>`<button type="button" class="chip" data-act="dur" data-v="${m}" aria-pressed="${d===m}">${m} min</button>`).join('')}
+  <label for="f-need-duration" class="sr-only">Kestus minutites</label><input id="f-need-duration" type="number" min="0" inputmode="numeric" data-b="need.duration" data-num value="${esc(p.need.duration)}"> <span>min</span></div>
+  <p class="note">1 akadeemiline tund = 45 min</p></fieldset>
+ <fieldset><legend>Õppevorm</legend>${radios('need.format',FORMATS)}</fieldset>
+ ${fld('need.problem','Millist probleemi koolitus aitab lahendada?',{area:1,req:1})}
+ ${fld('need.current','Milline on praegune olukord?',{area:1,opt:1})}
+ ${fld('need.change','Milline muutus peab pärast koolitust olema nähtav?',{area:1,req:1})}
+ ${fld('need.context','Kus ja milleks õppija uut oskust kasutab?',{area:1,opt:1})}
+ <label class="chk"><input type="checkbox" data-b="need.pause"${p.need.pause?' checked':''}> Lisa 10-minutiline paus (sisaldub tunni kestuses)</label>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn link" data-act="sample">Täida terviklik näidis</button></div>
+ <div class="navrow"><span></span><button type="button" class="btn" data-act="go" data-s="2">Jätka: õppijad</button></div></section>`}
+
+function barrierCard(b,i){const own=b.key==='own';
+ return `<article class="sub" id="bar-${i}"><div class="subhead"><h3>${i+1}. <span data-live="barriers.${i}.title">${esc(b.title)}</span></h3>
+ <button type="button" class="btn ghost sm" data-act="rm-bar" data-i="${i}" aria-label="Eemalda õppimistakistus ${i+1}">Eemalda</button></div>
+ ${own?`${fld(`barriers.${i}.title`,'Takistuse nimetus')}<div class="fld"><label for="f-bcat-${i}">UDL 3.0 kategooria</label><select id="f-bcat-${i}" data-b="barriers.${i}.cat">${CATS.map(c=>`<option${b.cat===c?' selected':''}>${c}</option>`).join('')}</select></div>`:''}
+ ${fld(`barriers.${i}.cond`,'Milline tingimus õppimist takistab?',{area:1,rows:2})}
+ ${fld(`barriers.${i}.reduce`,'Kuidas takistust vähendad?',{area:1,rows:2})}
+ ${fld(`barriers.${i}.choice`,'Milline valik või enesejuhtimise võimalus jääb õppijale?',{area:1,rows:2})}
+ <fieldset><legend>Millistes etappides tuge kasutad?</legend>${checks(`barriers.${i}.stages`,SUP)}</fieldset>
+ <p class="note">${own?`UDL 3.0 · <span data-live="barriers.${i}.cat">${esc(b.cat)}</span>. Täpsusta takistus oma rühma jaoks.`:`UDL 3.0 · ${esc(b.cat)}. Lähtekoht on Tunnistuudio autori näide. Täpsusta see oma rühma jaoks.`}</p></article>`}
+function step2(){const p=P();
+ return `<section class="card" aria-labelledby="h-s2"><h2 id="h-s2">Tunne õppijaid. Kujunda tingimusi.</h2>
+ ${fld('learners.group','Sihtrühm',{ph:'Näiteks täiskasvanud kutseõppijad'})}
+ ${fld('learners.count','Õppijate arv',{num:1})}
+ ${fld('learners.prior','Varasemad teadmised ja kogemused',{area:1})}
+ ${fld('learners.conditions','Osalemise võimalused ja õppimistingimused',{area:1,opt:1})}
+ ${fld('learners.digital','Tegevuseks vajalikud digioskused ja tugi',{area:1,opt:1,hint:'Erista digioskus õpiväljundina ja digioskus osalemise eeldusena.'})}
+ </section>
+ <section class="card" aria-labelledby="h-bar"><h2 id="h-bar">Õppimistakistused ja kavandatud tugi</h2>
+ <p class="lead">Vali lähtekoht ning kohanda kirjeldust. Takistust vaatleme õppija ja keskkonna vastasmõjus.</p>
+ <div class="chips" role="group" aria-label="Valmis lähtekohad" style="margin-bottom:18px">${PRESETS.map(x=>{const on=p.barriers.some(b=>b.key===x.key);return `<button type="button" class="chip" data-act="preset" data-k="${x.key}" aria-pressed="${on}">${esc(x.title)} <span class="cat">· ${esc(x.cat)}</span></button>`}).join('')}</div>
+ ${p.barriers.map(barrierCard).join('')}
+ <button type="button" class="btn ghost" data-act="own-bar">Lisa enda kirjeldatud takistus</button></section>
+ <section class="card" aria-labelledby="h-ag"><h2 id="h-ag">Õppija agentsus ja enesejuhtimine</h2>
+ <p class="lead">Paku sisulisi valikuid ja tuge edenemise jälgimisel. Säilita õpiväljundis nõutud oskus.</p>
+ ${fld('learners.choices','Milliseid otsuseid saab õppija ise teha?',{area:1,ph:'Näiteks juhtumi, harjutamise järjekorra või põhjenduse esitamise vormi valik.'})}
+ ${fld('learners.agreements','Täiendavad kokkulepped ja märkused',{area:1,opt:1})}</section>
+ ${basis('Metoodiline alus: UDL 3.0',['Vähenda õppija ja keskkonna vastasmõjus tekkivaid takistusi. Paku eesmärgiga sobivaid valikuid kaasatuse, teabe esitamise ning tegutsemise ja eneseväljenduse osas.'],[['https://udlguidelines.cast.org/','CAST UDL Guidelines 3.0 ↗']])}
+ ${basis('Metoodiline alus: DigComp 3.0',['Erista digioskust õpiväljundina ja digioskust osalemise eeldusena. Täpsusta vajalik tugi.'],[['https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en','Euroopa Komisjoni DigComp 3.0 ↗']])}
+ <div class="navrow"><button type="button" class="btn ghost" data-act="go" data-s="1">Vajadus</button><button type="button" class="btn" data-act="go" data-s="3">Jätka: õpiväljundid</button></div>`}
+
+function checkHtml(o){const r=checkRes[o.id];if(!r)return '';
+ return r.length?`<div class="box warn"><p><b>Märkused</b></p><ul>${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:`<div class="box"><p>Sõnastus vastab põhinõuetele. Kontrolli sisulist sobivust ja hindamise realistlikkust ise.</p></div>`}
+function sugHtml(o,i){if(!sugOpen.has(o.id))return '';
+ const s=PSUG[o.process];
+ if(!s)return `<div class="box"><p>Vali mõtlemisprotsess, et saada muudetav näidis.</p></div>`;
+ return `<div class="box"><p><b>Kavandamissoovitus · ${esc(o.process)}</b></p><p><b>Õppetegevus:</b> ${esc(s.a)}</p><p><b>Hindamistõend:</b> ${esc(s.e)}</p><button type="button" class="btn sm" data-act="sug-apply" data-i="${i}">Lisa väljadele</button></div>`}
+function outcomeCard(o,i){
+ return `<article class="sub" id="out-${i}"><div class="subhead"><h3>Õpiväljund ${i+1}</h3>
+ <button type="button" class="btn ghost sm" data-act="rm-out" data-i="${i}" aria-label="Eemalda õpiväljund ${i+1}">Eemalda</button></div>
+ ${fld(`outcomes.${i}.text`,'Mida õppija tunni lõpuks teeb?',{area:1,rows:2,ph:'Õppija + tegevus + sisu + vajaduse korral tingimus või kvaliteedikriteerium'})}
+ <div class="row"><button type="button" class="btn ghost sm" data-act="check" data-i="${i}">Kontrolli sõnastust</button><span class="note">Tase ja tõend vajavad koolitaja otsust</span></div>
+ <div id="chk-${i}" aria-live="polite">${checkHtml(o)}</div>
+ <fieldset><legend>Peamine mõtlemisprotsess</legend>${radios(`outcomes.${i}.process`,PROCS)}</fieldset>
+ <fieldset><legend>Teadmise liik</legend>${checks(`outcomes.${i}.knowledge`,KNOW)}</fieldset>
+ ${fld(`outcomes.${i}.why`,'Miks see ülesanne nõuab valitud mõtlemist?',{area:1,rows:2,hint:'Põhjenda kogu ülesande järgi. Tegusõnast või töö vormist üksi ei piisa.'})}
+ <div class="row"><button type="button" class="btn ghost sm" data-act="sug" data-i="${i}" aria-expanded="${sugOpen.has(o.id)}">Näita kavandamissoovitust</button></div>
+ <div id="sug-${i}" aria-live="polite">${sugHtml(o,i)}</div>
+ ${fld(`outcomes.${i}.activity`,'Õppetegevus: kuidas oskust harjutatakse?',{area:1,rows:2})}
+ <fieldset class="rub"><legend>Hindamine</legend>
+ <p class="hint">Erista hindamismeetodit ja konkreetset hindamisülesannet.</p>
+ <div class="fld"><label for="f-outcomes-${i}-method">Hindamismeetod</label><p class="hint" id="mhint-${i}">${esc(methodHint(o))}</p><select id="f-outcomes-${i}-method" data-b="outcomes.${i}.method" aria-describedby="mhint-${i}"><option value="">Vali meetod</option>${METHODS.map(m=>`<option${o.method===m?' selected':''}>${m}</option>`).join('')}</select></div>
+ ${fld(`outcomes.${i}.task`,'Hindamisülesanne: milline on konkreetne töö?',{area:1,rows:3,ph:'Näiteks: õppija saab kaks postitust, hindab neid maatriksi alusel ja koostab parandatud versiooni.'})}
+ ${fld(`outcomes.${i}.evidence`,'Hindamistõend: mida õppija esitab või näitab?',{area:1,rows:2})}
+ <fieldset><legend>Hindamise eesmärk</legend>${radios(`outcomes.${i}.purpose`,['Kujundav','Kokkuvõttev'])}</fieldset>
+ <fieldset><legend>Hindamise viis</legend>${radios(`outcomes.${i}.grading`,['Eristav','Mitteeristav'])}</fieldset>
+ <fieldset><legend>Lisaks <span class="opt">(soovi korral)</span></legend>${checks(`outcomes.${i}.extras`,['Enesehindamine','Kaaslaste hindamine'])}</fieldset></fieldset>
+ <fieldset class="rub"><legend>Hindamiskriteeriumid: mille järgi saavutamist otsustad?</legend>
+ <p class="hint">Koosta üldjuhul 2–3 kriteeriumi. Igas kriteeriumis on üks aktiivne tegusõna ja vähemalt lävenditaseme kirjeldus.</p>
+ ${o.hk.map((h,k)=>`<div class="hkrow">${fld(`outcomes.${i}.hk.${k}.text`,`Hindamiskriteerium ${k+1}`,{area:1,rows:2,ph:'Õppija + tegevus + kuidas + millisel tasemel'})}<button type="button" class="btn ghost sm" data-act="hk-rm" data-i="${i}" data-k="${k}" aria-label="Eemalda õpiväljundi ${i+1} hindamiskriteerium ${k+1}">Eemalda</button></div>`).join('')}
+ <div class="row"><button type="button" class="btn ghost sm" data-act="hk-add" data-i="${i}">Lisa hindamiskriteerium</button></div></fieldset>
+ ${rubricHtml(o,i)}
+ ${fld(`outcomes.${i}.feedback`,'Tagasiside: kuidas õppija saab edasi liikuda?',{area:1,rows:2})}
+ <fieldset class="ai"><legend>Õppija enda mõttetöö ja AI roll</legend>
+ ${fld(`outcomes.${i}.ownThinking`,'Millise mõttetöö teeb õppija ise?',{area:1,rows:2})}
+ ${fld(`outcomes.${i}.aiRole`,'Mida AI võib toetada ja mida tuleb kontrollida?',{area:1,rows:2})}</fieldset></article>`}
+function methodHint(o){const f=MFIT[o.process];return f?`Mõtlemisprotsessiga „${o.process}“ sobivad: ${f.join(', ').toLowerCase()}.`:'Vali mõtlemisprotsess, et näha sobivaid meetodeid.'}
+function rtotHtml(o){const t=rsum(o),d=t-RMAX;
+ return `<span>Kokku ${t} / ${RMAX} p.</span> ${d?`Punktide summa erineb ${RMAX} punktist ${Math.abs(d)} punkti võrra.`:'Maatriks on tasakaalus.'}`}
+function rubricHtml(o,i){const n=o.rubric.length;
+ return `<fieldset class="rub"><legend>Ülesande hindamismaatriks (${RMAX} p)</legend>
+ <p class="hint">Jaga ${RMAX} punkti kriteeriumide vahel. Täielik täitmine annab kriteeriumi maksimumpunktid, osaline vahepealsed punktid, täitmata kriteerium 0 punkti.</p>
+ ${o.rubric.map((r,k)=>`<div class="rrow"><div class="subhead"><h4>Kriteerium ${k+1}</h4><button type="button" class="btn ghost sm" data-act="rub-rm" data-i="${i}" data-k="${k}" aria-label="Eemalda õpiväljundi ${i+1} hindamismaatriksi kriteerium ${k+1}">Eemalda</button></div>
+ <div class="grid2">${fld(`outcomes.${i}.rubric.${k}.crit`,'Kriteerium')}${fld(`outcomes.${i}.rubric.${k}.pts`,'Maksimumpunktid',{num:1})}</div>
+ <div class="lv">${fld(`outcomes.${i}.rubric.${k}.full`,'Täielik täitmine (max p)',{area:1,rows:4})}${fld(`outcomes.${i}.rubric.${k}.part`,'Osaline täitmine',{area:1,rows:4})}${fld(`outcomes.${i}.rubric.${k}.weak`,'Ei ole täidetud (0 p)',{area:1,rows:4})}</div></div>`).join('')}
+ ${n?`<p class="rtot${rsum(o)===RMAX?'':' warn'}" id="rtot-${i}" role="status">${rtotHtml(o)}</p>`:'<p class="note">Maatriksis ei ole veel kriteeriume.</p>'}
+ <div class="row"><button type="button" class="btn ghost sm" data-act="rub-draft" data-i="${i}">Koosta mustand kriteeriumidest</button><button type="button" class="btn ghost sm" data-act="rub-add" data-i="${i}">Lisa kriteerium</button></div></fieldset>`}
+function rubricDraft(o){const parts=critList(o).map(undot);if(!parts.length)return null;
+ const n=parts.length,base=Math.floor(RMAX/n);
+ return parts.map((c,k)=>({...newRow(),crit:c,pts:k===n-1?RMAX-base*(n-1):base,full:dot(c),part:'Täidab kriteeriumi osaliselt või põhjendus on puudulik.',weak:'Kriteerium ei ole täidetud.'}))}
+function linkTable(){const p=P();
+ if(!p.outcomes.length)return '<p class="note">Lisa õpiväljund, et näha seoseid.</p>';
+ return `<table class="stack"><thead><tr><th scope="col">Õpiväljund</th><th scope="col">Õppetegevus</th><th scope="col">Hindamistõend</th><th scope="col">Kriteeriumid</th></tr></thead><tbody>${p.outcomes.map((o,i)=>`<tr><td>${i+1}. ${esc(o.text)||'<i>täitmata</i>'}</td><td>${esc(o.activity)}</td><td>${esc(o.evidence)}</td><td>${br(critText(o))}</td></tr>`).join('')}</tbody></table>`}
+function step3(){const p=P();
+ return `<section class="card" aria-labelledby="h-s3"><h2 id="h-s3">Seo eesmärk, harjutamine ja tõend.</h2>
+ <p class="lead">Kirjelda, mida õppija tunni lõpuks teeb, ja seo see tegevuse ning hindamisega.</p>
+ <details class="box rules"><summary>Õpiväljundi ja hindamiskriteeriumi põhireeglid</summary>
+ <p><b>Õpiväljund</b></p><ul><li>Sõnastatakse õppija tegevusena ja sisaldab ühte peamist aktiivset tegusõna.</li><li>Vastab küsimustele: mida teeb, kuidas teeb, milles või mille alusel teeb.</li><li>On vaadeldav ja hinnatav. Väldib ebamääraseid tegusõnu, näiteks „teab“, „tunneb“, „omandab“.</li><li>Ei kirjelda protsessi ega tegevuste jada.</li></ul>
+ <p><b>Hindamiskriteerium</b></p><ul><li>Sõnastatakse ühe aktiivse tegusõnaga hinnatava tegevusena.</li><li>Vastab küsimustele: mida teeb, kuidas teeb, millisel tasemel teeb.</li><li>Kirjeldab vähemalt lävenditaseme sooritust.</li><li>On otseselt tuletatud õpiväljundist ja on realistlikult hinnatav.</li></ul>
+ <p><b>Hindamine</b></p><ul><li>Erista hindamismeetodit (nt praktiline töö, test, esitlus) ja hindamisülesannet (konkreetne töö kirjeldus).</li><li>Meetod sobib õpiväljundi tegevusverbiga ja võimaldab autentset sooritust. Kui õpiväljund nõuab rakendamist või analüüsi, ei piirdu hindamine teadmiste kontrolliga.</li><li>Märgi, kas hindamine on kujundav või kokkuvõttev ning eristav või mitteeristav.</li><li>Eelista teema kohta 2–4 terviklikku hindamismeetodit. Väldi killustatud hindamist.</li><li>Kohalolek või osalemine ei ole hindamiskriteerium.</li><li>Lisa vajaduse korral enesehindamine või kaaslaste hindamine.</li></ul>
+ <p><b>Seos</b></p><ul><li>Igale õpiväljundile koostatakse üldjuhul 2–3 hindamiskriteeriumi, vajaduse korral rohkem.</li><li>Kõik õpiväljundid on hinnatud. Ükski õpiväljund ei jää hindamiseta.</li></ul></details>
+ <div id="assess" aria-live="polite">${assessHtml(p)}</div>
+ ${p.outcomes.map(outcomeCard).join('')}
+ <button type="button" class="btn ghost" data-act="add-out">Lisa õpiväljund</button></section>
+ <section class="card" aria-labelledby="h-lt"><h2 id="h-lt">Seoste koondtabel</h2><div id="linktab">${linkTable()}</div></section>
+ ${basis('Metoodiline alus: Bloomi uuendatud taksonoomia',['Vali mõtlemisprotsess kogu ülesande järgi. Erista fakti-, mõistelist, protseduurilist ja metakognitiivset teadmist.','Allikas: Anderson, L. W., & Krathwohl, D. R. (Toim.). (2001). A taxonomy for learning, teaching, and assessing: A revision of Bloom\'s taxonomy of educational objectives. Longman.'],[['https://www.cmu.edu/teaching/assessment/basics/alignment.html','Õpiväljundite, tegevuste ja hindamise kooskõla (Carnegie Mellon University) ↗']])}
+ <div class="navrow"><button type="button" class="btn ghost" data-act="go" data-s="2">Õppijad</button><button type="button" class="btn" data-act="to-stages">Koosta tunni etapid</button></div>`}
+
+/* ---------- õpiväljundi kontroll ---------- */
+const BAD=['teab','mõistab','tunneb','tutvub','omandab','saab aru','on teadlik'];
+const words=t=>t.match(/[\p{L}-]+/gu)||[];
+const verbsOf=t=>words(t).filter(w=>/^\p{Ll}[\p{L}-]{2,}b$/u.test(w));
+const hasWord=(t,re)=>new RegExp(`(^|[^\\p{L}])(${re})(?![\\p{L}])`,'iu').test(t);
+const stems=t=>new Set(words(t).map(w=>w.toLowerCase()).filter(w=>w.length>=5&&w!=='õppija'&&w!=='õppijad').map(w=>w.slice(0,5)));
+const vague=t=>BAD.filter(w=>hasWord(t,w.replace(' ','\\s+')));
+function unassessed(p){return p.outcomes.map((o,i)=>({o,i})).filter(({o})=>!tx(o.evidence)||!critList(o).length)}
+function assessHtml(p){const u=unassessed(p),few=p.outcomes.map((o,i)=>({o,i})).filter(({o})=>critList(o).length===1);
+ const ms=[...new Set(p.outcomes.map(o=>o.method).filter(Boolean))];
+ const plan=ms.length>4?`<li>Plaanis on ${ms.length} eri hindamismeetodit. Eelista 2–4 terviklikku meetodit ja hinda mitut õpiväljundit ühe ülesandega.</li>`:'';
+ if(!u.length&&!few.length&&!plan)return '';
+ return `<div class="box warn"><ul>${u.map(({i})=>`<li>Õpiväljund ${i+1} on hindamiseta. Lisa hindamistõend ja 2–3 hindamiskriteeriumi.</li>`).join('')}${few.filter(x=>!u.includes(x)).map(({i})=>`<li>Õpiväljundil ${i+1} on üks hindamiskriteerium. Üldjuhul on vaja 2–3.</li>`).join('')}${plan}</ul></div>`}
+function checkOutcome(o){const r=[],t=tx(o.text);
+ if(!/^Õppija(?![\p{L}])/u.test(t))r.push('Alusta õpiväljundit sõnaga „Õppija“.');
+ for(const w of BAD){if(new RegExp(`(^|[^\\p{L}])${w.replace(' ','\\s+')}(?![\\p{L}])`,'iu').test(t))r.push(`Sõna „${w}“ ei kirjelda jälgitavat tegevust. Kasuta tegusõna, mille tulemust saab näha, näiteks hindab, koostab, võrdleb, põhjendab.`)}
+ if(t){const v=verbsOf(t);
+  if(!v.length)r.push('Õpiväljundis ei leidu aktiivset tegusõna. Kasuta ühte tegusõna, mille tulemust saab näha, näiteks hindab, koostab, võrdleb.');
+  else if(v.length>1)r.push(`Õpiväljundis on mitu tegusõna (${v.join(', ')}). Jäta üks peamine tegevus. Teised tegevused sobivad hindamiskriteeriumidesse.`);
+  if(hasWord(t,'seejärel|kõigepealt|esmalt|esiteks|teiseks|pärast seda|siis')||/\d\)/.test(t))r.push('Õpiväljund kirjeldab tegevuste jada. Sõnasta tulemus, mitte protsess.');
+  if(!hasWord(t,'alusel|abil|põhjal|järgi|kasutades|vastavalt|arvestades|lähtudes|juhendi|olukorras|kontekstis|ülesandes|\\p{L}{3,}des'))r.push('Täpsusta, kuidas, milles või mille alusel õppija tegevust teeb, näiteks juhendi alusel või etteantud olukorras.')}
+ if(!o.method)r.push('Vali hindamismeetod.');
+ else if(o.process&&MFIT[o.process]&&!MFIT[o.process].includes(o.method)){
+  if(o.method==='Test'&&HIGH.includes(o.process))r.push(`Õpiväljund nõuab mõtlemisprotsessi „${o.process}“. Test kontrollib peamiselt teadmisi. Vali autentne meetod, näiteks ${MFIT[o.process].slice(0,2).join(' või ').toLowerCase()}.`);
+  else r.push(`Hindamismeetod „${o.method}“ ei sobi hästi mõtlemisprotsessiga „${o.process}“. Sobivad näiteks: ${MFIT[o.process].join(', ').toLowerCase()}.`)}
+ if(!tx(o.task))r.push('Kirjelda hindamisülesanne: milline konkreetne töö õppija teeb?');
+ if(!tx(o.evidence))r.push('Lisa hindamistõend: mida õppija esitab või näitab?');
+ if(!o.purpose)r.push('Märgi, kas hindamine on kujundav või kokkuvõttev.');
+ if(!o.grading)r.push('Märgi, kas hindamine on eristav või mitteeristav.');
+ if(o.grading==='Eristav'&&!o.rubric.length)r.push('Eristava hindamise jaoks lisa hindamismaatriks.');
+ if(!o.extras.length)r.push('Kaalu enesehindamist või kaaslaste hindamist.');
+ const hk=critList(o),os=stems(t);
+ if(!hk.length)r.push('Õpiväljund on hindamiseta. Lisa 2–3 hindamiskriteeriumi.');
+ else if(hk.length===1)r.push('Lisa õpiväljundile veel hindamiskriteeriume. Üldjuhul on vaja 2–3.');
+ hk.forEach((h,k)=>{const n=`Hindamiskriteerium ${k+1}: `,v=verbsOf(h);
+  if(!v.length)r.push(n+'lisa üks aktiivne tegusõna, mis kirjeldab õppija hinnatavat tegevust.');
+  else if(v.length>1)r.push(n+`sisaldab mitut tegusõna (${v.join(', ')}). Jaga see kaheks kriteeriumiks või jäta üks tegevus.`);
+  vague(h).forEach(w=>r.push(n+`sõna „${w}“ ei kirjelda hinnatavat tegevust.`));
+  if(hasWord(h,'osaleb|osales|osalemine|osalemise|osalust|kohal|kohalolek|kohaloleku|viibib|kohalviibimine'))r.push(n+'kohalolek või osalemine ei ole hindamiskriteerium. Kirjelda hinnatav sooritus.');
+  if(!hasWord(h,'vähemalt|kõik|kõiki|kõigi|iga|igas|igale|korrektselt|iseseisvalt|juhendamisel|juhendi|täpselt|vigadeta|põhjendatult|asjakohaselt|nõuetekohaselt|nõuete|loogiliselt|selgelt|tähtaegselt|kooskõlas|\\d+|\\d+\\s*%'))r.push(n+'täpsusta lävenditase, näiteks vähemalt kahe näitega, iseseisvalt või juhendi alusel.');
+  if(os.size&&![...stems(h)].some(x=>os.has(x)))r.push(n+'seos õpiväljundiga ei ole sõnastusest nähtav. Kontrolli, et kriteerium tuleneb õpiväljundist.')});
+ return r}
+
+/* ---------- tunni etapid ---------- */
+function buildStages(p){const n=p.outcomes.length,many=n>1;
+ const D=Math.max(0,Number(p.need.duration)||0),pause=!!p.need.pause,W=Math.max(0,D-(pause?10:0));
+ const mins=STAGES.map(s=>Math.round(W*s.p));mins[5]=W-mins.slice(0,5).reduce((a,b)=>a+b,0);
+ const T=tx(p.need.topic)||'tunni teema';
+ const ai=p.outcomes.map(o=>undot(o.aiRole)).filter(Boolean);
+ const acts=p.outcomes.map((o,i)=>tx(o.activity)?(many?`Õpiväljund ${i+1}: `:'')+dot(o.activity):'').filter(Boolean);
+ const ev=p.outcomes.map((o,i)=>{const a=[];if(o.method)a.push(`Hindamismeetod: ${o.method}${[o.purpose,o.grading].filter(Boolean).length?' ('+[o.purpose,o.grading].filter(Boolean).join(', ').toLowerCase()+')':''}.`);if(tx(o.task))a.push('Hindamisülesanne: '+dot(o.task));if(tx(o.evidence))a.push('Hindamistõend: '+dot(o.evidence));if(critList(o).length)a.push('Kriteeriumid: '+critList(o).map(dot).join(' '));if(o.rubric.length)a.push(`Hindamismaatriks: ${o.rubric.length} ${o.rubric.length===1?'kriteerium':'kriteeriumi'}, kokku ${rsum(o)} p.`);return a.length?(many?`Õpiväljund ${i+1}. `:'')+a.join(' '):''}).filter(Boolean).join('\n');
+ const ctx=tx(p.need.context),ch=tx(p.learners.choices);
+ const adapt=k=>{const nums=[];p.barriers.forEach((b,i)=>{if(b.stages.includes(SUPMAP[k]))nums.push(i+1)});return nums.length?`Tugi: vt ${plural(nums.length,'õppimistakistus','õppimistakistused')} ${joinNums(nums)}`:'Kontrolli juhise mõistetavust ja paku vajaduse korral lisaselgitust.'};
+ const ids=p.outcomes.map(o=>o.id);
+ const s4learner=(ctx?`Kirjelda uus ülesanne, mis rakendab sama oskust kontekstis: ${lcFirst(undot(ctx))}.`:'Kirjelda uus ülesanne, mis rakendab sama oskust iseseisvalt valitud juhtumil.')+(ch?`\nÕppija valikud: ${dot(ch)}`:'');
+ const T1={
+  s1:{teacher:`Tutvusta teemat „${T}“ ja tunni ${plural(n,'õpiväljundit','õpiväljundeid')}. Küsi õppijatelt üks teemaga seotud kogemus või küsimus.`,learner:'Jagab ühte teemaga seotud kogemust või küsimust.',method:'Arutelu ja kogemuste jagamine',check:'Õppijate vastused näitavad varasemat kogemust ja ootusi.'},
+  s2:{teacher:`Ava teema „${T}“ põhimõisted ühe praktilise näitega. Näita lahenduskäiku ja seosta see ${plural(n,'õpiväljundiga','õpiväljunditega')}.`,learner:'Jälgib näidet, esitab täpsustavaid küsimusi ja märgib lahenduskäigu olulised sammud.',method:'Selgitus näite kaudu',check:'Suunavad küsimused näite ajal.'},
+  s3:{teacher:'Anna osaliselt lahendatud ülesanne. Suuna õppijad paaris lahendama. Küsi lahenduste põhjendusi.',learner:acts.join('\n')||'Lahendab paaris osaliselt lahendatud ülesande ja põhjendab valikuid.',method:'Paaristöö, osaliselt lahendatud ülesanne',check:'Paarid põhjendavad lahendusi. Koolitaja annab suunavat tagasisidet.'},
+  s4:{teacher:`Anna uus praktiline olukord. Lepi kokku, milline tulemus näitab ${plural(n,'õpiväljundi','iga õpiväljundi')} saavutamist. Paku abi suunava küsimuse kaudu.`+(ai.length?` Lepi kokku AI kasutamise piirid: ${ai.join('. ')}.`:''),learner:s4learner,method:'Iseseisev praktiline ülesanne',check:ev},
+  s5:{teacher:`Vali paar lahendust ühiseks aruteluks. Seosta tagasiside ${plural(n,'õpiväljundiga','õpiväljunditega')} ja lase õppijatel tulemust parandada.`,learner:'Esitab oma tulemuse, annab kaaslasele tagasisidet ja parandab oma tööd.',method:'Arutelu ja vastastikune tagasiside',check:'Tagasiside lähtub hindamiskriteeriumidest. Õppija parandab tulemust.'+(p.outcomes.some(o=>o.extras.includes('Kaaslaste hindamine'))?' Kaaslaste hindamine hindamiskriteeriumide alusel.':'')},
+  s6:{teacher:`Palu igal õppijal hinnata ${plural(n,'õpiväljundi','õpiväljundite')} saavutamist. Kogu lühivastused ja täpsusta vajaduse korral järgmine harjutus.`,learner:`Hinda ${plural(n,'õpiväljundi saavutamist','iga õpiväljundi puhul')}: oskan iseseisvalt / oskan toega / vajan veel harjutamist. Lisa näide oma tänasest tööst.`,method:'Enesehindamine',check:ev}};
+ const out=[];
+ STAGES.forEach((s,i)=>{out.push({...newStage(),key:s.k,name:s.n,min:mins[i],...T1[s.k],adapt:adapt(s.k),outcomes:[...ids]});
+  if(i===2&&pause)out.push({...newStage(),key:'pause',name:'Paus',min:10})});
+ return out}
+function ranges(p){let t=0;return p.stages.map(s=>{const m=Math.max(0,Number(s.min)||0),a=t;t+=m;return [a,t]})}
+const used=p=>p.stages.reduce((a,s)=>a+Math.max(0,Number(s.min)||0),0);
+
+const DIGIM={
+ s1:{'Mäletamine':'Lühiküsitlus või mälukaardid varasemate teadmiste meenutamiseks.','Mõistmine':'Sõnapilv või digitahvel, kuhu õppijad kirjutavad mõiste oma sõnadega.','Rakendamine':'Küsitlus, kus õppijad kirjeldavad, kus nad oskust oma töös kasutavad.','Analüüsimine':'Digitahvel, kuhu õppijad koguvad näiteid ja rühmitavad need.','Hindamine':'Küsitlus, kus õppijad valivad parema näidislahenduse ja põhjendavad valikut.','Loomine':'Digitahvel ideede kogumiseks tunni ülesande lahendamiseks.'},
+ s2:{'Mäletamine':'Esitlus või lühivideo, millele järgnevad kontrollküsimused.','Mõistmine':'Interaktiivne näide või skeem, mis näitab mõistete seoseid.','Rakendamine':'Ekraanisalvestus või samm-sammuline juhend, mis näitab lahenduskäiku.','Analüüsimine':'Esitlus, mis võrdleb kahte näidet kõrvuti.','Hindamine':'Näidislahendus ühisdokumendis, mida koolitaja kriteeriumide järgi kommenteerib.','Loomine':'Näidistöö esitlus koos valmimise etappidega.'},
+ s3:{'Mäletamine':'Harjutuskviis või mälukaardid kohese tagasisidega.','Mõistmine':'Ühisdokument, kus paarid selgitavad mõistet oma sõnadega.','Rakendamine':'Täidetav mall või simulatsioon vihjetega.','Analüüsimine':'Võrdlustabel või kategoriseerimine digitahvlil paaristööna.','Hindamine':'Hindamismaatriks ühisdokumendis, mida paarid täidavad koos.','Loomine':'Ühisdokumendi mall, mille alusel paarid koostavad mustandi.'},
+ s4:DIGI,
+ s5:{'Mäletamine':'Kviisi tulemuste ühine ülevaade ja vigade arutelu.','Mõistmine':'Digitahvel, kus õppijad kommenteerivad kaaslaste selgitusi.','Rakendamine':'Ühiskaust või digitahvel tööde jagamiseks ja kommenteerimiseks kontrollnimekirja alusel.','Analüüsimine':'Digitahvel, kus rühmad võrdlevad oma analüüse.','Hindamine':'Vastastikune tagasiside ühisdokumendis hindamismaatriksi alusel.','Loomine':'Digitaalne galerii või esitlus, kus kaaslased kommenteerivad töid.'},
+ s6:{'Mäletamine':'Lühitest või väljumispilet põhimõistete kohta.','Mõistmine':'Väljumispilet, kus õppija selgitab ühe mõiste oma sõnadega.','Rakendamine':'Väljumispilet, kus õppija kirjeldab, kus ta oskust järgmisena kasutab.','Analüüsimine':'Lühiküsitlus, kus õppija nimetab olulisima seose või erinevuse.','Hindamine':'Enesehindamise küsimustik hindamiskriteeriumide alusel.','Loomine':'Digitaalne õpimapp, kuhu õppija lisab oma töö ja lühikese refleksiooni.'}};
+function digiSug(st){const p=P(),tbl=DIGIM[st.key];let lines,basis='',note='';
+ if(!tbl)lines=['Vali digilahendus, mis toetab selle etapi õppetegevust ja õpiväljundi mõtlemistaset.'];
+ else{const pr=[...new Set(p.outcomes.filter(o=>st.outcomes.includes(o.id)).map(o=>o.process).filter(x=>tbl[x]))];
+  if(!pr.length){if(!DIGISTAGE[st.key])return null;lines=[DIGISTAGE[st.key]];note='Vali 3. sammus õpiväljundi mõtlemisprotsess ja seo õpiväljund etapiga. Siis arvestab soovitus ka mõtlemistaset.'}
+  else{lines=pr.map(x=>pr.length>1?`${x}: ${tbl[x]}`:tbl[x]);basis=`Etapp: ${SUPMAP[st.key]} · Mõtlemistase: ${pr.join(', ')}`;if(st.key==='s2')note='Paku sisu ka teises vormis, näiteks tekstina või joonisena.'}}
+ const tail=[];if(note)tail.push(note);tail.push('Kontrolli, kas õppijatel on vajalikud digioskused ja seadmed (vt 2. samm).');
+ if(p.need.format==='Veebiõpe'||p.need.format==='Põimõpe')tail.push('Veebis vali lahendus, mis töötab ka aeglase ühenduse ja nutitelefoniga.');
+ return {lines,tail,basis}}
+function digiHtml(st,i){if(!digiOpen.has(st.id))return '';const d=digiSug(st);
+ if(!d)return `<div class="box"><p>Vali 3. sammus õpiväljundi mõtlemisprotsess ja seo õpiväljund etapiga, et saada soovitus.</p></div>`;
+ return `<div class="box"><p><b>Digilahenduse soovitus</b></p>${d.basis?`<p class="note">${esc(d.basis)}</p>`:''}${d.lines.length>1?`<ul>${d.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:`<p>${esc(d.lines[0])}</p>`}${d.tail.map(t=>`<p>${esc(t)}</p>`).join('')}<button type="button" class="btn sm" data-act="digi-apply" data-i="${i}">Lisa väljale</button></div>`}
+function stageCard(s,i,r,len){const p=P(),pause=s.key==='pause';
+ const outs=p.outcomes.map((o,j)=>[o.id,`Õpiväljund ${j+1}${tx(o.text)?': '+(tx(o.text).length>70?tx(o.text).slice(0,70)+'…':tx(o.text)):''}`]);
+ return `<article class="sub" id="st-${i}"><div class="subhead"><h3>Etapp ${i+1}: <span data-live="stages.${i}.name">${esc(s.name)}</span></h3>
+ <div class="tools"><button type="button" class="btn ghost sm" data-act="st-up" data-i="${i}" aria-label="Liiguta etapp ${i+1} üles"${i===0?' disabled':''}>↑</button><button type="button" class="btn ghost sm" data-act="st-down" data-i="${i}" aria-label="Liiguta etapp ${i+1} alla"${i===len-1?' disabled':''}>↓</button><button type="button" class="btn ghost sm" data-act="st-rm" data-i="${i}" aria-label="Kustuta etapp ${i+1}">Kustuta</button></div></div>
+ <div class="grid2">${fld(`stages.${i}.name`,'Etapi nimi')}${fld(`stages.${i}.min`,'Minutid',{num:1})}</div>
+ <p class="range" data-range="${i}">${r[0]}–${r[1]} min</p>
+ ${pause?'':`${fld(`stages.${i}.teacher`,'Õpetaja tegevus',{area:1})}
+ ${fld(`stages.${i}.learner`,'Õppija tegevus',{area:1,ph:s.key==='s4'?'Kirjelda uus ülesanne, mis rakendab sama oskust kontekstis.':''})}
+ ${fld(`stages.${i}.method`,'Õppemeetod')}
+ ${fld(`stages.${i}.materials`,'Materjalid ja töövahendid',{area:1,rows:2,ph:'Täpsusta selle etapi materjalid'})}
+ ${fld(`stages.${i}.digital`,'Digilahendus: millist digilahendust selles etapis kasutad ja milleks?',{area:1,rows:2,opt:1})}
+ <div class="row"><button type="button" class="btn ghost sm" data-act="digi" data-i="${i}" aria-expanded="${digiOpen.has(s.id)}">Näita digilahenduse soovitust</button></div>
+ <div id="digi-${i}" aria-live="polite">${digiHtml(s,i)}</div>
+ ${s.key==='s4'||s.key==='s5'?fld(`stages.${i}.digiChoice`,'Kas õppija saab valida, millise digilahendusega tulemust esitab?',{area:1,rows:2}):''}
+ ${fld(`stages.${i}.check`,'Õppimise kontroll ja tagasiside',{area:1})}
+ ${fld(`stages.${i}.adapt`,'Kohandused õppijate vajadustele',{area:1,rows:2})}
+ ${outs.length?`<fieldset><legend>Seotud õpiväljundid</legend>${checks(`stages.${i}.outcomes`,outs.map(x=>x[0]),outs.map(x=>x[1]))}</fieldset>`:''}`}</article>`}
+function step4(){const p=P(),r=ranges(p);
+ return `<section class="card" aria-labelledby="h-s4"><h2 id="h-s4">Pane kavand tunnis tööle.</h2>
+ <p class="lead" id="s4sub">${esc(tx(p.need.topic)||'Teema puudub')} · ${esc(p.need.duration||0)} min · ${esc(p.need.format)}</p>
+ <div class="row"><button type="button" class="btn" data-act="build">Koosta tunni etapid</button></div>
+ ${p.stages.length?`<div class="box"><p>Etapid on muudetav mustand. Kontrolli erialast sisu, ülesannete sobivust ja õppija enda mõttetööd.</p></div>`:'<p class="note">Etappe veel ei ole. Nupp loob kuus muudetavat etappi 1.–3. sammu põhjal.</p>'}
+ ${p.stages.map((s,i)=>stageCard(s,i,r[i],p.stages.length)).join('')}</section>
+ ${basis('Metoodiline alus: DigCompEdu',['Vali digilahendus õppetegevuse ja mõtlemistaseme järgi. Digilahendus peab toetama õpiväljundi saavutamist, mitte olema eesmärk omaette.'],[['https://joint-research-centre.ec.europa.eu/digcompedu_en','Euroopa Komisjoni DigCompEdu raamistik ↗']])}
+ <div class="navrow"><button type="button" class="btn ghost" data-act="go" data-s="3">Õpiväljundid</button><button type="button" class="btn" data-act="go" data-s="5">Koondvaade</button></div>`}
+
+/* ---------- koonddokument ---------- */
+function buildDoc(p){const N=p.need,L=p.learners,n=p.outcomes.length,one=n<=1,B=[];
+ const f=pairs=>pairs.filter(([,v])=>tx(v)).map(([k,v])=>[k,tx(v)]);
+ const sec=(t,pairs)=>{const x=f(pairs);if(x.length){B.push({h:2,t});B.push({kv:x})}};
+ sec('Vajadus ja oodatav muutus',[['Koolitusvajadus',N.problem],['Oodatav muutus',N.change],['Praegune olukord',N.current],['Õpitu kasutamise kontekst',N.context]]);
+ sec('Õppijad ja õppimise tingimused',[['Varasemad teadmised ja kogemused',L.prior],['Osalemise võimalused ja õppimistingimused',L.conditions],['Digioskused ja tugi',L.digital],['Õppija valikud',L.choices],['Täiendavad kokkulepped',L.agreements]]);
+ const os=p.outcomes.map((o,i)=>({o,i})).filter(({o})=>tx(o.text)||tx(o.activity)||tx(o.evidence)||critList(o).length);
+ if(os.length){B.push({h:2,t:one?'Õpiväljundi, õppetegevuse ja hindamise seos':'Õpiväljundite, õppetegevuste ja hindamise seosed'});
+  B.push({table:{head:['Õpiväljund','Õppetegevus','Hindamistõend','Kriteeriumid'],rows:os.map(({o,i})=>[(one?'':`${i+1}. `)+tx(o.text),tx(o.activity),tx(o.evidence),critText(o)])}});
+  const rubs=p.outcomes.map((o,i)=>({o,i})).filter(({o})=>o.rubric.length);
+  rubs.forEach(({o,i})=>{B.push({h:2,t:one?`Hindamismaatriks (${rsum(o)} p)`:`Õpiväljundi ${i+1} hindamismaatriks (${rsum(o)} p)`});
+   B.push({table:{head:['Kriteerium','Punktid','Täielik täitmine (max p)','Osaline täitmine','Ei ole täidetud (0 p)'],rows:[...o.rubric.map(r=>[tx(r.crit),`${Math.max(0,Number(r.pts)||0)} p`,tx(r.full),tx(r.part)?`${tx(r.part)} (${Math.max(0,Number(r.pts)||0)>1?'1–'+(Math.max(0,Number(r.pts)||0)-1):'0'} p)`:'',tx(r.weak)]),['Kokku',`${rsum(o)} p`,'','','']]}})});
+  const asm=p.outcomes.map((o,i)=>({i,kv:f([['Hindamismeetod',o.method],['Hindamisülesanne',o.task],['Hindamise eesmärk',o.purpose],['Hindamise viis',o.grading],['Lisaks',o.extras.join(', ')]])})).filter(x=>x.kv.length);
+  if(asm.length){B.push({h:2,t:'Hindamine'});const ms=[...new Set(p.outcomes.map(o=>o.method).filter(Boolean))];
+   if(!one&&ms.length)B.push({kv:[['Hindamismeetodid plaanis',ms.join(', ')]]});
+   asm.forEach(x=>{if(!one)B.push({h:3,t:`Õpiväljund ${x.i+1}`});B.push({kv:x.kv})})}
+  const det=os.map(({o,i})=>({i,kv:f([['Mõtlemisprotsess',o.process],['Teadmise liik',o.knowledge.join(', ')],['Põhjendus',o.why],['Tagasiside',o.feedback],['Õppija enda mõttetöö',o.ownThinking],['AI roll',o.aiRole]])})).filter(x=>x.kv.length);
+  if(det.length){B.push({h:2,t:one?'Õpiväljundi mõtlemisprotsess, tagasiside ja AI roll':'Õpiväljundite mõtlemisprotsessid, tagasiside ja AI roll'});
+   det.forEach(x=>{if(!one)B.push({h:3,t:`Õpiväljund ${x.i+1}`});B.push({kv:x.kv})})}}
+ if(p.barriers.length){B.push({h:2,t:p.barriers.length===1?'Õppimistakistus, tugi ja õppija valik':'Õppimistakistused, tugi ja õppija valikud'});
+  p.barriers.forEach((b,i)=>{B.push({h:3,t:`${i+1}. ${tx(b.title)} (UDL 3.0 · ${b.cat})`});B.push({kv:f([['Takistav tingimus',b.cond],['Tugi',b.reduce],['Õppija valik',b.choice],['Etapid',b.stages.join(', ')]])})})}
+ if(p.stages.length){const r=ranges(p);
+  B.push({h:2,t:'Ajaskaala'});B.push({timeline:p.stages.map((s,i)=>({name:tx(s.name)||`Etapp ${i+1}`,min:Math.max(0,Number(s.min)||0),a:r[i][0],b:r[i][1],pause:s.key==='pause'}))});
+  B.push({h:2,t:p.stages.length===1?'Tunni etapp':'Tunni etapid'});
+  p.stages.forEach((s,i)=>{B.push({h:3,t:`${i+1}. ${tx(s.name)||'Etapp'} · ${Math.max(0,Number(s.min)||0)} min`});
+   const lk=many=>p.outcomes.map((o,j)=>s.outcomes.includes(o.id)?j+1:0).filter(Boolean);
+   const kv=f([['Õpetaja tegevus',s.teacher],['Õppija tegevus',s.learner],['Õppemeetod',s.method],['Materjalid ja töövahendid',s.materials],['Digilahendus',s.digital],['Õppija valik digilahenduse osas',s.digiChoice],['Õppimise kontroll ja tagasiside',s.check],['Kohandused õppijate vajadustele',s.adapt],['Seotud õpiväljundid',n>1?joinNums(lk()):'']]);
+   if(kv.length)B.push({kv})})}
+ B.push({notes:true});
+ const meta=f([['Kestus',N.duration?N.duration+' min':''],['Õppijate arv',L.count],['Õppevorm',N.format],['Sihtrühm',L.group]]);
+ return {title:ptitle(p),meta,status:p.status,blocks:B,notes:tx(p.notes),foot:`Tunnistuudio · ${p.status} · ${fmtDate(new Date())}`}}
+const br=s=>esc(s).replace(/\n/g,'<br>');
+const SEG=['#1d4a37','#2c6a4f','#3d7d60','#24573f','#356f55','#1f5040'];
+function docHtml(d,base,screen){const h=l=>'h'+(base+l-1);let o='';
+ o+=`<${h(1)} class="dt">${esc(d.title)}</${h(1)}>`;
+ o+=`<p class="meta">${d.meta.map(([k,v])=>`<span><b>${esc(k)}:</b> ${esc(v)}</span>`).join(screen?'':' · ')}${screen?` <span class="pill${d.status==='Kinnitatud'?' ok':''}" id="docstat">${esc(d.status)}</span>`:` · <b>Olek:</b> ${esc(d.status)}`}</p>`;
+ for(const b of d.blocks){
+  if(b.h)o+=`<${h(b.h)}>${esc(b.t)}</${h(b.h)}>`;
+  else if(b.kv)o+=b.kv.map(([k,v])=>`<p><strong>${esc(k)}:</strong> ${br(v)}</p>`).join('');
+  else if(b.table)o+=`<table${screen?' class="stack"':' border="1" cellpadding="6" style="border-collapse:collapse"'}><thead><tr>${b.table.head.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map(c=>`<td>${br(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  else if(b.timeline){const tot=b.timeline.reduce((a,x)=>a+x.min,0)||1;
+   if(screen)o+=`<div class="tl" aria-hidden="true">${b.timeline.map((x,i)=>`<span style="width:${x.min/tot*100}%;background:${x.pause?'#8a7a5c':SEG[i%SEG.length]}">${x.min}</span>`).join('')}</div>`;
+   o+=`<ul class="tl-list">${b.timeline.map(x=>`<li>${x.a}–${x.b} min · ${esc(x.name)} (${x.min} min)</li>`).join('')}</ul>`}
+  else if(b.notes){if(screen)o+=`<${h(2)}><label for="f-notes">Märkmed tunni läbiviimiseks</label></${h(2)}><textarea id="f-notes" class="no-print" data-b="notes" rows="4" placeholder="Näiteks ruum, rühmad või meeldetuletused">${esc(d.notes)}</textarea><p class="print-only" id="notes-print">${br(d.notes)}</p>`;
+   else if(d.notes)o+=`<${h(2)}>Märkmed tunni läbiviimiseks</${h(2)}><p>${br(d.notes)}</p>`}}
+ o+=`<p class="docfoot" id="docfoot">${esc(d.foot)}</p>`;return o}
+function docText(d){const L=[d.title,d.meta.map(([k,v])=>`${k}: ${v}`).join(' · ')+` · Olek: ${d.status}`];
+ for(const b of d.blocks){if(b.h)L.push('',b.h===2?b.t.toUpperCase():b.t);
+  else if(b.kv)b.kv.forEach(([k,v])=>L.push(`${k}: ${v}`));
+  else if(b.table)b.table.rows.forEach(r=>{b.table.head.forEach((x,i)=>{if(r[i])L.push(`${x}: ${r[i]}`)});L.push('')});
+  else if(b.timeline)b.timeline.forEach(x=>L.push(`${x.a}–${x.b} min · ${x.name} (${x.min} min)`));
+  else if(b.notes&&d.notes)L.push('','MÄRKMED TUNNI LÄBIVIIMISEKS',d.notes)}
+ L.push('',d.foot);return L.join('\n')}
+function step5(){const p=P(),d=buildDoc(p);
+ return `<section aria-labelledby="h-s5"><h2 id="h-s5" class="sr-only">Koondvaade</h2>
+ <div class="actions"><button type="button" class="btn ghost" data-act="go" data-s="4">Muuda etappe</button>
+ <button type="button" class="btn" data-act="approve" id="approve"${p.status==='Kinnitatud'?' aria-pressed="true"':''}>${p.status==='Kinnitatud'?'Tunniplaan on kinnitatud':'Kinnita tunniplaan'}</button>
+ <button type="button" class="btn ghost" data-act="print">Prindi / salvesta PDF</button>
+ <button type="button" class="btn ghost" data-act="docx">Laadi alla Wordi failina</button>
+ <button type="button" class="btn ghost" data-act="copy">Kopeeri tekst</button></div>
+ <div class="actions"><button type="button" class="btn ghost" data-act="backup">Varukoopia</button><span>Plaanid salvestuvad selles brauseris. Hoia vajalike plaanide varukoopiad alles.</span></div>
+ <div id="printhelp"></div>
+ <article class="doc" id="doc">${docHtml(d,2,true)}</article></section>`}
+
+/* ---------- minu tunnid ---------- */
+function listView(){const ps=[...S.plans].sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+ return `<section class="card" aria-labelledby="h-list"><h1 id="h-list" style="font-size:clamp(30px,4vw,44px);color:var(--g)">Minu tunnid</h1>
+ <div class="actions"><button type="button" class="btn" data-act="new-plan">Uus tunniplaan</button><button type="button" class="btn ghost" data-act="backup">Varukoopia</button><button type="button" class="btn ghost" data-act="restore">Taasta varukoopiast</button></div>
+ <div class="box warn"><p>Plaanid on seotud selle seadme ja brauseriga. Hoia vajalike plaanide varukoopiad alles.</p></div>
+ ${ps.map(p=>`<article class="sub plan"><div><h3>${esc(ptitle(p))} <span class="pill${p.status==='Kinnitatud'?' ok':''}">${esc(p.status)}</span></h3>
+ <p>${esc(p.need.duration||0)} min · ${p.stages.length} ${plural(p.stages.length===1?1:2,'etapp','etappi')} · ${p.outcomes.length} ${plural(p.outcomes.length===1?1:2,'õpiväljund','õpiväljundit')}${tx(p.learners.group)?' · '+esc(p.learners.group):''}</p>
+ <p>Muudetud ${esc(fmtDate(p.updated))}${p.id===S.current?' · avatud plaan':''}</p></div>
+ <div class="tools"><button type="button" class="btn sm" data-act="open" data-id="${esc(p.id)}" aria-label="Ava plaan ${esc(ptitle(p))}">Ava plaan</button><button type="button" class="btn ghost sm" data-act="dup" data-id="${esc(p.id)}" aria-label="Tee koopia plaanist ${esc(ptitle(p))}">Tee koopia</button><button type="button" class="btn ghost sm" data-act="del" data-id="${esc(p.id)}" aria-label="Kustuta plaan ${esc(ptitle(p))}">Kustuta</button></div></article>`).join('')||'<p>Salvestatud plaane ei ole.</p>'}</section>`}
+
+/* ---------- külgpaneel ---------- */
+function aside(){const p=P(),n=p.outcomes.length,nb=p.barriers.length,N=p.need;
+ const items=[
+  ['Vajadus ja oodatav muutus',tx(N.topic)&&Number(N.duration)>0&&tx(N.problem)&&tx(N.change)],
+  ['Õppijate kogemus ja võimalused',tx(p.learners.group)&&tx(p.learners.prior)],
+  [`${nb} ${nb===1?'õppimistakistus ja toe kavand':'õppimistakistust ja toe kavandit'}`,nb>0&&p.barriers.every(b=>tx(b.cond)&&tx(b.reduce))],
+  [`${n} ${n===1?'õpiväljund':'õpiväljundit'}`,n>0&&p.outcomes.every(o=>tx(o.text))],
+  ['Hindamismeetod, ülesanne ja hindamise liik',n>0&&p.outcomes.every(o=>o.method&&tx(o.task)&&o.purpose&&o.grading)],
+  ['Tegevus, tõend ja kriteeriumid',n>0&&p.outcomes.every(o=>tx(o.activity)&&tx(o.evidence)&&critList(o).length>=2)],
+  ['Tunni etapid',p.stages.length>0&&used(p)===Number(N.duration)]];
+ let t='';
+ if(step===4){const u=used(p),D=Number(N.duration)||0,diff=Math.abs(u-D),r=ranges(p);
+  t=`<section class="aside-card" aria-labelledby="h-time"><h2 id="h-time">Tunni ajajaotus</h2><p class="big">${u} / ${D} min</p>
+  <p class="tstat${diff?' warn':''}">${diff?`Etappide kestus erineb tunni kestusest ${diff} minuti võrra`:'Ajajaotus on tasakaalus'}</p>
+  ${p.stages.map((s,i)=>`<div class="tline"><span>${i+1}. ${esc(tx(s.name)||'Etapp')}</span><span>${r[i][0]}–${r[i][1]} min</span></div>`).join('')}</section>`}
+ return t+`<section class="aside-card" aria-labelledby="h-ds"><h2 id="h-ds">Sinu õppedisain</h2>
+ <dl class="facts"><dt>Teema</dt><dd>${esc(tx(N.topic)||'–')}</dd><dt>Kestus</dt><dd>${N.duration?esc(N.duration)+' min':'–'}</dd><dt>Õppijate arv</dt><dd>${esc(tx(p.learners.count)||'–')}</dd></dl>
+ <ul class="cl">${items.map(([l,ok])=>`<li class="${ok?'ok':''}"><span class="ic" aria-hidden="true">${ok?'✓':''}</span><span>${esc(l)}<span class="sr-only">${ok?' (täidetud)':' (täitmata)'}</span></span></li>`).join('')}</ul>
+ <p class="tip"><b>Nõuanne.</b> ${esc(TIPS[step])}</p></section>`}
+
+/* ---------- joonistamine ---------- */
+function renderSteps(){$('#steps').innerHTML=STEPN.map((t,i)=>`<li><button type="button" data-act="go" data-s="${i+1}"${step===i+1?' aria-current="step"':''} aria-label="Samm ${i+1}: ${t}"><span class="n">${i+1}</span><span class="t">${t}</span></button></li>`).join('')}
+function renderAside(){$('#aside').innerHTML=view==='plan'?aside():''}
+function render(focus){
+ $('#plan-count').textContent=S.plans.length;
+ $('#nav-plan').toggleAttribute('aria-current',view==='plan');if(view==='plan')$('#nav-plan').setAttribute('aria-current','page');
+ $('#nav-list').toggleAttribute('aria-current',view==='list');if(view==='list')$('#nav-list').setAttribute('aria-current','page');
+ $('#hero').hidden=view!=='plan';$('#aside').hidden=view!=='plan';$('#layout').classList.toggle('full',view!=='plan');
+ renderSteps();
+ $('#sisu').innerHTML=view==='list'?listView():[0,step1,step2,step3,step4,step5][step]();
+ renderAside();
+ if(focus){$('#sisu').focus({preventScroll:true});window.scrollTo({top:view==='plan'?$('#hero').offsetTop:0})}}
+function live(t){const path=t.dataset.b||t.dataset.arr||'';
+ document.querySelectorAll(`[data-live="${path}"]`).forEach(el=>el.textContent=getP(path));
+ if(path==='need.duration')document.querySelectorAll('#dur .chip').forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.v)===Number(getP(path)))));
+ if(step===3){const lt=$('#linktab');if(lt)lt.innerHTML=linkTable();const as=$('#assess');if(as)as.innerHTML=assessHtml(P());const mh=path.match(/^outcomes\.(\d+)\.(process|method)$/);if(mh){const el=$('#mhint-'+mh[1]);if(el)el.textContent=methodHint(P().outcomes[+mh[1]])}const rm=path.match(/^outcomes\.(\d+)\.rubric\./);if(rm){const o=P().outcomes[+rm[1]],el=$('#rtot-'+rm[1]);if(el){el.innerHTML=rtotHtml(o);el.classList.toggle('warn',rsum(o)!==RMAX)}}const m=path.match(/^outcomes\.(\d+)\.process$/);if(m){const o=P().outcomes[+m[1]];$('#sug-'+m[1]).innerHTML=sugHtml(o,+m[1])}}
+ if(step===4){const r=ranges(P());document.querySelectorAll('[data-range]').forEach(el=>{const x=r[+el.dataset.range];if(x)el.textContent=`${x[0]}–${x[1]} min`});
+  const m=path.match(/^stages\.(\d+)\.outcomes$/);if(m){const s=P().stages[+m[1]];$('#digi-'+m[1]).innerHTML=digiHtml(s,+m[1])}}
+ if(step===5){const np=$('#notes-print');if(np)np.innerHTML=br(P().notes);syncStatus()}
+ renderAside()}
+function syncStatus(){const p=P(),st=$('#docstat'),ap=$('#approve'),f=$('#docfoot');
+ if(st){st.textContent=p.status;st.classList.toggle('ok',p.status==='Kinnitatud')}
+ if(ap){ap.textContent=p.status==='Kinnitatud'?'Tunniplaan on kinnitatud':'Kinnita tunniplaan';if(p.status==='Kinnitatud')ap.setAttribute('aria-pressed','true');else ap.removeAttribute('aria-pressed')}
+ if(f)f.textContent=`Tunnistuudio · ${p.status} · ${fmtDate(new Date())}`}
+
+/* ---------- sündmused ---------- */
+function onEdit(e){const t=e.target;if(!t.dataset||(!t.dataset.b&&!t.dataset.arr))return;
+ const toggle=t.type==='checkbox'||t.type==='radio';
+ if(toggle!==(e.type==='change'))return;
+ if(t.dataset.arr){const a=getP(t.dataset.arr),i=a.indexOf(t.value);if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>=0)a.splice(i,1)}
+ else{if(t.type==='radio'&&!t.checked)return;let v=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.num!==undefined)v=v===''?'':Math.max(0,Math.round(Number(v)||0));setP(t.dataset.b,v)}
+ touch();live(t)}
+document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
+
+let DL=null,DLp=null;const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function getDL(){if(!DLp){let p=Promise.resolve(null);try{if(window.claude&&typeof window.claude.use==='function')p=Promise.resolve(window.claude.use('downloads')).catch(()=>null)}catch(e){}
+ DLp=Promise.race([p,new Promise(r=>setTimeout(()=>r(null),6000))]).then(x=>{DL=x;return x})}return DLp}
+getDL();
+const NODL='Selles vaates ei saa faili alla laadida. Vajuta „Kopeeri tekst“, kleebi tekst Wordi ning salvesta või prindi see seal PDF-ina.';
+let lastCode='';
+async function saveFile(name,data,type){
+ const dl=DL||await getDL();lastCode=dl?'':'no_capability';
+ if(dl){try{await dl.save({filename:name,data});return true}catch(e){const c=e&&e.code;lastCode=String(c||(e&&e.message)||'unknown').slice(0,40);if(c==='declined')return false;if(c==='rate_limited')return 'busy';if(c==='too_large'||c==='bad_request'||c==='rejected_extension')return false;return 'blocked'}}
+ if(framed){lastCode=lastCode||'framed';return 'blocked'}
+ try{const blob=data instanceof Blob?data:new Blob([data],{type});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}catch(e){return false}}
+const safeName=s=>tx(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'').replace(/\s+/g,' ').slice(0,80).trim()||'tunniplaan';
+
+async function backup(){const ok=await saveFile(`Tunnistuudio varukoopia ${isoDay()}.json`,JSON.stringify({app:'Tunnistuudio',version:1,exported:nowIso(),plans:S.plans},null,2),'application/json');
+ say(ok===true?'Varukoopia on loodud.':ok==='busy'?'Eelmine salvestus on pooleli. Proovi hetke pärast uuesti.':ok==='blocked'?'Selles vaates ei saa varukoopiat alla laadida. Plaanid on endiselt selles brauseris alles.':'Varukoopiat ei õnnestunud luua.')}
+async function restoreFile(file){let data;
+ try{data=JSON.parse(await file.text())}catch(e){say('Faili ei õnnestunud lugeda. Kontrolli, et see on Tunnistuudio varukoopia.');return}
+ const list=Array.isArray(data)?data:(data&&Array.isArray(data.plans)?data.plans:(data&&data.need?[data]:null));
+ if(!list||!list.length||!list.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id)){say('Faili ei õnnestunud lugeda. Kontrolli, et see on Tunnistuudio varukoopia.');return}
+ let c=0;
+ for(const raw of list){const p=norm(raw),i=S.plans.findIndex(x=>x.id===p.id);
+  if(i>=0){if(!await ask('Plaan on juba olemas',`Plaan „${ptitle(S.plans[i])}“ on juba olemas. Kas asendada see varukoopiast?`,'Asenda'))continue;S.plans[i]=p}
+  else S.plans.push(p);c++}
+ persist();render();say(c?`Varukoopiast taastati ${c} ${c===1?'plaan':'plaani'}.`:'Ühtegi plaani ei taastatud.')}
+
+let docxP=null;
+function loadDocx(){if(window.docx)return Promise.resolve(window.docx);
+ if(!docxP)docxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';s.onload=()=>window.docx?res(window.docx):rej();s.onerror=()=>{docxP=null;rej()};document.head.appendChild(s)});
+ return docxP}
+async function makeDocx(){const d=buildDoc(P());let X;
+ try{X=await loadDocx()}catch(e){say('Wordi faili ei õnnestunud luua. Kasuta nuppu „Kopeeri tekst“.');return}
+ try{const {Document,Packer,Paragraph,TextRun,HeadingLevel,Table,TableRow,TableCell,WidthType}=X;
+  const runs=(v,bold)=>String(v).split('\n').map((l,i)=>new TextRun({text:l,bold:!!bold,break:i?1:0}));
+  const HL=[0,HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3];
+  const ch=[new Paragraph({heading:HL[1],children:[new TextRun(d.title)]}),
+   new Paragraph({children:[new TextRun({text:d.meta.map(([k,v])=>`${k}: ${v}`).join(' · ')+(d.meta.length?' · ':'')+'Olek: '+d.status})]})];
+  for(const b of d.blocks){
+   if(b.h)ch.push(new Paragraph({heading:HL[b.h+0],children:[new TextRun(b.t)]}));
+   else if(b.kv)b.kv.forEach(([k,v])=>ch.push(new Paragraph({spacing:{after:80},children:[new TextRun({text:k+': ',bold:true}),...runs(v)]})));
+   else if(b.table){const cell=(v,h)=>new TableCell({children:[new Paragraph({children:runs(v,h)})]});
+    ch.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({tableHeader:true,children:b.table.head.map(x=>cell(x,true))}),...b.table.rows.map(r=>new TableRow({children:r.map(c=>cell(c))}))]}));
+    ch.push(new Paragraph(''))}
+   else if(b.timeline)b.timeline.forEach(x=>ch.push(new Paragraph({children:[new TextRun(`${x.a}–${x.b} min · ${x.name} (${x.min} min)`)]})));
+   else if(b.notes&&d.notes){ch.push(new Paragraph({heading:HL[2],children:[new TextRun('Märkmed tunni läbiviimiseks')]}));ch.push(new Paragraph({children:runs(d.notes)}))}}
+  ch.push(new Paragraph({spacing:{before:240},children:[new TextRun({text:d.foot,italics:true})]}));
+  const doc=new Document({creator:'Tunnistuudio',title:d.title,styles:{default:{document:{run:{font:'Calibri',size:22}}}},sections:[{children:ch}]});
+  const blob=await Packer.toBlob(doc);
+  const ok=await saveFile(`Tunnistuudio - ${safeName(d.title)} - ${fmtDate(new Date())}.docx`,blob,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  if(ok==='blocked'){showNoDl();return}say(ok===true?'Wordi fail on loodud.':ok==='busy'?'Eelmine salvestus on pooleli. Proovi hetke pärast uuesti.':'Wordi faili salvestamine katkestati.')}
+ catch(e){say('Wordi faili ei õnnestunud luua. Kasuta nuppu „Kopeeri tekst“.')}}
+async function copyDoc(){const d=buildDoc(P()),html=`<div>${docHtml(d,1,false)}</div>`,text=docText(d);
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);say('Tekst on kopeeritud');return}}catch(e){}
+ try{await navigator.clipboard.writeText(text);say('Tekst on kopeeritud');return}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();say(ok?'Tekst on kopeeritud':'Kopeerimine ei õnnestunud.')}catch(e){say('Kopeerimine ei õnnestunud.')}}
+function showNoDl(){const h=$('#printhelp');if(h)h.innerHTML=`<div class="box warn"><p>${esc(NODL)}</p><button type="button" class="btn sm" data-act="copy">Kopeeri tekst</button><p class="note">Tehniline kood: ${esc(lastCode||'no_capability')}</p></div>`;say(NODL)}
+async function printDoc(){try{window.print()}catch(e){}
+ if(framed&&!(DL||await getDL())){showNoDl();return}
+ if(window.self!==window.top)$('#printhelp').innerHTML=`<div class="box"><p>Kui printimisaken ei avanenud, laadi koondvaade alla prinditava failina. Ava fail brauseris ja vali „Prindi“ või „Salvesta PDF-ina“.</p><button type="button" class="btn sm" data-act="print-file">Laadi alla prinditav fail</button></div>`}
+async function printFile(){const d=buildDoc(P());
+ const html=`<!DOCTYPE html><html lang="et"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>body{font:12pt/1.5 Calibri,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#222}h1,h2,h3{color:#1d4a37}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;vertical-align:top;text-align:left}ul{padding-left:18px}</style></head><body>${docHtml(d,1,false)}<script>window.onload=()=>window.print()<\/script></body></html>`;
+ const ok=await saveFile(`Tunnistuudio - ${safeName(d.title)} - ${fmtDate(new Date())}.html`,html,'text/html');if(ok==='blocked'){showNoDl();return}say(ok===true?'Prinditav fail on loodud. Ava see ja vali „Prindi“ või „Salvesta PDF-ina“.':'Faili ei õnnestunud luua.')}
+
+function fillSample(p){const t=nowIso(),oid=uid();
+ p.need={topic:'Tehisintellekt turunduses',duration:90,format:'Kontaktõpe',problem:'Õppijad oskavad luua AI-ga teksti, kuid vajavad tuge selle sobivuse hindamisel ja põhjendatud valikute tegemisel.',current:'Õppijad kasutavad AI-vestlusrobotit postituste loomiseks, kuid avaldavad teksti sageli kontrollimata.',change:'Õppija hindab postituse sobivust sihtrühmale, kontrollib väiteid ja põhjendab oma muudatusi.',context:'Väikeettevõtte turundussõnumi koostamine ja kontrollimine.',pause:false};
+ p.learners={group:'5. taseme turunduse õppijad',count:'20',prior:'Õppijad on loonud AI-ga tekste. Kogemus turundussõnumite koostamisel on erinev.',conditions:'Kontakttund arvutiklassis. Osa õppijaid töötab ja vajab materjale ka pärast tundi.',digital:'Osalemiseks: AI-vestlusroboti ja ühisdokumendi kasutamine. Õpiväljundis on digioskus sisu hindamine ja väidete kontrollimine.',choices:'Õppija valib analüüsiks etteantud või oma töökoha juhtumi ning põhjenduse esitamise vormi.',agreements:'AI-ga loodud tekst märgitakse. Lõpliku sõnastuse eest vastutab õppija.'};
+ p.barriers=['tempo','sammud','too'].map(k=>{const x=PRESETS.find(y=>y.key===k);return {...newBarrier(),key:x.key,title:x.title,cat:x.cat,cond:x.cond,reduce:x.reduce,choice:x.choice,stages:[...x.stages]}});
+ p.outcomes=[{id:oid,text:'Õppija hindab kahte AI-ga loodud sotsiaalmeediapostitust, põhjendades sobivust sihtrühma, väidete usaldusväärsuse ja sõnumi selguse alusel.',process:'Hindamine',knowledge:['Mõisteline teadmine','Protseduuriline teadmine'],why:'Õppija peab kriteeriumide alusel otsustama, kumb postitus sobib paremini, ja oma otsust põhjendama. Teksti loomisest või ümberjutustamisest ei piisa.',activity:'Õppijad võrdlevad paaris kahte AI-ga loodud postitust hindamismaatriksi abil ja teevad põhjendatud parandused.',evidence:'Kahe postituse kirjalik hinnang ja parandatud postitus koos muudatuste põhjendusega.',method:'Juhtumianalüüs',task:'Õppija saab kaks AI-ga loodud postitust väikeettevõtte kampaania kohta. Ta hindab postitusi hindamismaatriksi alusel, kontrollib faktiväiteid ja koostab parandatud postituse koos muudatuste põhjendustega.',purpose:'Kokkuvõttev',grading:'Eristav',extras:['Enesehindamine','Kaaslaste hindamine'],criteria:'',hk:['Õppija hindab mõlema postituse sobivust sihtrühmale vähemalt kahe tekstinäite alusel.','Õppija kontrollib kõiki postituste faktiväiteid usaldusväärse allika põhjal.','Õppija põhjendab iga postitusse tehtud muudatust sõnumi selguse ja sihtrühma vajaduste alusel.'].map(text=>({...newHk(),text})),rubric:[
+  {...newRow(),crit:'Sobivus sihtrühmale',pts:40,full:'Hindab mõlema postituse sobivust sihtrühmale ja toob vähemalt kaks tekstinäidet.',part:'Hindab sobivust ühe näitega või põhjendus on puudulik.',weak:'Sobivust sihtrühmale ei ole hinnatud.'},
+  {...newRow(),crit:'Faktiväidete kontroll',pts:30,full:'Kontrollib kõiki faktiväiteid usaldusväärse allika põhjal.',part:'Kontrollib osa väiteid või allikas ei ole usaldusväärne.',weak:'Väiteid ei ole kontrollitud.'},
+  {...newRow(),crit:'Muudatuste põhjendamine',pts:30,full:'Põhjendab iga muudatust sõnumi selguse ja sihtrühma vajaduste alusel.',part:'Põhjendab osa muudatusi.',weak:'Muudatusi ei ole põhjendatud.'}],feedback:'Kaaslase kommentaar hindamismaatriksi alusel ja koolitaja suunav küsimus enne lõplikku versiooni.',ownThinking:'Õppija hindab sobivust, kontrollib väiteid ja põhjendab muudatusi ise.',aiRole:'AI võib pakkuda teksti variante ja sõnastusideid. Õppija kontrollib väiteid ja vastutab lõpliku valiku eest.'}];
+ p.stages=buildStages(p);p.updated=t;p.status='Mustand'}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,i=Number(b.dataset.i),p=P();
+ switch(a){
+ case 'view-plan':view='plan';render(true);break;
+ case 'view-list':view='list';render(true);break;
+ case 'go':view='plan';step=Number(b.dataset.s);render(true);break;
+ case 'new-plan':{const n=blank();S.plans.push(n);S.current=n.id;view='plan';step=1;persist();render(true);say('Uus tunniplaan on loodud.');break}
+ case 'dur':p.need.duration=Number(b.dataset.v);$('#f-need-duration').value=b.dataset.v;touch();live($('#f-need-duration'));break;
+ case 'sample':if(await ask('Täita tervikliku näidisega?','Praegused lähteandmed asendatakse näidisega. Koostatud plaanid jäävad alles.','Täida näidisega')){fillSample(p);persist();render();say('Näidis on täidetud.')}break;
+ case 'preset':{const x=PRESETS.find(y=>y.key===b.dataset.k),j=p.barriers.findIndex(y=>y.key===x.key);
+  if(j>=0){$('#f-barriers-'+j+'-cond').focus();break}
+  p.barriers.push({...newBarrier(),key:x.key,title:x.title,cat:x.cat,cond:x.cond,reduce:x.reduce,choice:x.choice,stages:[...x.stages]});touch();render();$('#f-barriers-'+(p.barriers.length-1)+'-cond').focus();break}
+ case 'own-bar':p.barriers.push(newBarrier());touch();render();$('#f-barriers-'+(p.barriers.length-1)+'-title').focus();break;
+ case 'rm-bar':if(await ask('Eemalda õppimistakistus',`Õppimistakistus „${tx(p.barriers[i].title)}“ eemaldatakse plaanist.`,'Eemalda')){p.barriers.splice(i,1);touch();render();say('Õppimistakistus on eemaldatud.')}break;
+ case 'add-out':p.outcomes.push(newOutcome());touch();render();$('#f-outcomes-'+(p.outcomes.length-1)+'-text').focus();break;
+ case 'rm-out':if(await ask('Eemalda õpiväljund',`Õpiväljund ${i+1} eemaldatakse plaanist.`,'Eemalda')){const id=p.outcomes[i].id;p.outcomes.splice(i,1);p.stages.forEach(s=>{s.outcomes=s.outcomes.filter(x=>x!==id)});touch();render();say('Õpiväljund on eemaldatud.')}break;
+ case 'check':{const o=p.outcomes[i];checkRes[o.id]=checkOutcome(o);$('#chk-'+i).innerHTML=checkHtml(o);break}
+ case 'sug':{const o=p.outcomes[i];if(sugOpen.has(o.id))sugOpen.delete(o.id);else sugOpen.add(o.id);b.setAttribute('aria-expanded',String(sugOpen.has(o.id)));$('#sug-'+i).innerHTML=sugHtml(o,i);break}
+ case 'sug-apply':{const o=p.outcomes[i],s=PSUG[o.process];if(!s)break;let c=0;
+  if(!tx(o.activity)){o.activity=s.a;$('#f-outcomes-'+i+'-activity').value=s.a;c++}
+  if(!tx(o.evidence)){o.evidence=s.e;$('#f-outcomes-'+i+'-evidence').value=s.e;c++}
+  if(c){touch();live({dataset:{b:'outcomes.'+i+'.activity'}})}say(c?'Näidis lisati tühjadele väljadele.':'Väljad on juba täidetud. Näidist ei lisatud.');break}
+ case 'hk-add':{const o=p.outcomes[i];o.hk.push(newHk());touch();render();$(`#f-outcomes-${i}-hk-${o.hk.length-1}-text`).focus();break}
+ case 'hk-rm':{const k=Number(b.dataset.k),o=p.outcomes[i];if(await ask('Eemalda hindamiskriteerium',`Hindamiskriteerium ${k+1} eemaldatakse õpiväljundist ${i+1}.`,'Eemalda')){o.hk.splice(k,1);touch();render();say('Hindamiskriteerium on eemaldatud.')}break}
+ case 'rub-add':{const o=p.outcomes[i];o.rubric.push(newRow());touch();render();$(`#f-outcomes-${i}-rubric-${o.rubric.length-1}-crit`).focus();break}
+ case 'rub-rm':{const k=Number(b.dataset.k),o=p.outcomes[i];if(await ask('Eemalda kriteerium',`Kriteerium ${k+1} eemaldatakse hindamismaatriksist.`,'Eemalda')){o.rubric.splice(k,1);touch();render();say('Kriteerium on eemaldatud.')}break}
+ case 'rub-draft':{const o=p.outcomes[i],d=rubricDraft(o);if(!d){say('Lisa enne hindamiskriteeriumid. Mustand koostatakse nende põhjal.');break}
+  if(o.rubric.length&&!await ask('Asendada hindamismaatriks?','Praegune maatriks asendatakse kriteeriumide põhjal koostatud mustandiga.','Asenda'))break;
+  o.rubric=d;touch();render();say('Hindamismaatriksi mustand on koostatud. Täpsusta tasemete kirjeldused.');break}
+ case 'to-stages':step=4;if(!p.stages.length){p.stages=buildStages(p);touch()}render(true);break;
+ case 'build':if(p.stages.length&&!await ask('Koostada etapid uuesti?','Praegused etapid ja nendesse tehtud muudatused asendatakse uue mustandiga.','Koosta etapid'))break;
+  p.stages=buildStages(p);touch();render();say('Tunni etapid on koostatud.');break;
+ case 'st-up':case 'st-down':{const j=a==='st-up'?i-1:i+1;if(j<0||j>=p.stages.length)break;[p.stages[i],p.stages[j]]=[p.stages[j],p.stages[i]];touch();render();
+  const nb=document.querySelector(`[data-act="${a}"][data-i="${j}"]`);(nb&&!nb.disabled?nb:$('#f-stages-'+j+'-name')).focus();break}
+ case 'st-rm':if(await ask('Kustuta etapp',`Etapp „${tx(p.stages[i].name)||i+1}“ kustutatakse.`,'Kustuta')){p.stages.splice(i,1);touch();render();say('Etapp on kustutatud.')}break;
+ case 'digi':{const s=p.stages[i];if(digiOpen.has(s.id))digiOpen.delete(s.id);else digiOpen.add(s.id);b.setAttribute('aria-expanded',String(digiOpen.has(s.id)));$('#digi-'+i).innerHTML=digiHtml(s,i);break}
+ case 'digi-apply':{const s=p.stages[i],d=digiSug(s);if(!d)break;const add=[...d.lines,...d.tail].join('\n');s.digital=tx(s.digital)?s.digital.replace(/\s+$/,'')+'\n'+add:add;$('#f-stages-'+i+'-digital').value=s.digital;touch();live({dataset:{b:'stages.'+i+'.digital'}});say('Soovitus lisati välja lõppu.');break}
+ case 'approve':{const u=unassessed(p);if(u.length){$('#printhelp').innerHTML=`<div class="box warn"><p>Tunniplaani ei saa kinnitada. Ükski õpiväljund ei tohi jääda hindamiseta. Lisa hindamistõend ja hindamiskriteeriumid: ${u.map(x=>'õpiväljund '+(x.i+1)).join(', ')}.</p></div>`;say('Tunniplaani ei saa kinnitada. Mõni õpiväljund on hindamiseta.');break}}
+  p.status='Kinnitatud';p.updated=nowIso();persist();syncStatus();renderAside();say('Tunniplaan on kinnitatud.');break;
+ case 'print':printDoc();break;
+ case 'print-file':printFile();break;
+ case 'docx':makeDocx();break;
+ case 'copy':copyDoc();break;
+ case 'backup':backup();break;
+ case 'restore':$('#restore-file').value='';$('#restore-file').click();break;
+ case 'open':S.current=b.dataset.id;view='plan';step=1;persist();render(true);break;
+ case 'dup':{const src=S.plans.find(x=>x.id===b.dataset.id);if(!src)break;const c=norm(JSON.parse(JSON.stringify(src)));c.id=uid();c.created=c.updated=nowIso();c.status='Mustand';c.need.topic=tx(src.need.topic)?src.need.topic+' (koopia)':'Nimetu tunniplaan (koopia)';S.plans.push(c);persist();render();say('Koopia on loodud.');break}
+ case 'del':{const x=S.plans.find(y=>y.id===b.dataset.id);if(!x)break;
+  if(await ask('Kustuta plaan',`Plaan „${ptitle(x)}“ kustutatakse sellest brauserist. Taastada saab ainult varukoopiast.`,'Kustuta')){S.plans=S.plans.filter(y=>y.id!==x.id);if(!S.plans.length)S.plans=[blank()];if(!S.plans.some(y=>y.id===S.current))S.current=S.plans[0].id;persist();render();say('Plaan on kustutatud.')}break}
+ }});
+$('#restore-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)restoreFile(f)});
+window.addEventListener('beforeunload',()=>{if(saveT)persist()});
+
+load();render();showSave();
+}
+</script>
+</body>
+</html>
