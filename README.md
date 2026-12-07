@@ -1,0 +1,2 @@
+Tunnistuudio on eestikeelne veebirakendus õpetajatele, koolitajatele ja õpetajaks õppijatele. See aitab kavandada tunni või koolituse viie sammuga. 
+Kõigepealt täpsustad õppevajaduse ja kirjeldad õppijaid, seejärel sõnastad õpiväljundid, kavandad tunni etapid ning vaatad tervikplaani koondvaates üle. Töövahend aitab siduda õpiväljundid õppetegevuste ja hindamisega ning kavandada tuge võimalike õppimistakistuste korral. 
